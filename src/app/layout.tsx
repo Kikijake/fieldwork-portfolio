@@ -1,0 +1,84 @@
+import type { Metadata, Viewport } from "next";
+import { Fraunces, Instrument_Sans } from "next/font/google";
+import { Header } from "@/components/Header";
+import "./globals.css";
+
+const fraunces = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-fraunces",
+  display: "swap",
+  style: ["normal", "italic"],
+});
+
+const instrument = Instrument_Sans({
+  subsets: ["latin"],
+  variable: "--font-instrument",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: {
+    default: "Ye Htet San — Fieldwork | Full-Stack Software Engineer",
+    template: "%s · Fieldwork",
+  },
+  description:
+    "Ye Htet San is a full-stack software engineer in Yangon, Myanmar, building reliable SaaS, commerce and web products. Explore selected work, field notes and a living illustrated countryside.",
+  keywords: [
+    "Ye Htet San",
+    "Full Stack Software Engineer",
+    "TypeScript",
+    "React",
+    "Next.js",
+    "NestJS",
+    "PostgreSQL",
+    "Yangon",
+    "Myanmar",
+    "Portfolio",
+  ],
+  authors: [{ name: "Ye Htet San" }],
+  creator: "Ye Htet San",
+  openGraph: {
+    type: "website",
+    locale: "en_US",
+    title: "Ye Htet San — Fieldwork | Full-Stack Software Engineer",
+    description:
+      "Calm software for complicated work. Selected work, field notes and a living illustrated countryside by Ye Htet San.",
+    siteName: "Fieldwork — Ye Htet San",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "Fieldwork — Calm software for complicated work. Ye Htet San, full-stack software engineer in Yangon.",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Ye Htet San — Fieldwork | Full-Stack Software Engineer",
+    description:
+      "Calm software for complicated work. Selected work, field notes and a living illustrated countryside by Ye Htet San.",
+    images: ["/og-image.png"],
+  },
+  icons: {
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }],
+  },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#8EC9E6",
+  colorScheme: "light",
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en" className={`${fraunces.variable} ${instrument.variable}`}>
+      <body>
+        <Header />
+        {children}
+      </body>
+    </html>
+  );
+}
