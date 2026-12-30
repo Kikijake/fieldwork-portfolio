@@ -3,7 +3,8 @@
 import { useEffect, useRef } from "react";
 
 export const DAY_LEAF_COLORS = ["#E9B44C", "#C9684A", "#A8C66C", "#4F8A5B", "#245C43", "#F0D9A0"];
-export const GOLDEN_LEAF_COLORS = ["#F3C267", "#D9864E", "#C9684A", "#B7A855", "#7E8B4B", "#F4D79A"];
+export const COOL_DAY_LEAF_COLORS = ["#E3C273", "#C98B5E", "#9FBE86", "#5E9173", "#3A6A5B", "#EFE3C2"];
+export const COOL_NIGHT_LEAF_COLORS = ["#B59A63", "#8E6C56", "#6F8A72", "#476558", "#2C443F", "#B9B49E"];
 
 type LeafDriftProps = {
   className?: string;

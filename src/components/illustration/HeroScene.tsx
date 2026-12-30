@@ -2,8 +2,9 @@
 
 import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
+import { useAtmosphere } from "@/components/AtmosphereProvider";
 import { FieldScene } from "./FieldScene";
-import { DAY_LEAF_COLORS, LeafDrift } from "./LeafDrift";
+import { COOL_DAY_LEAF_COLORS, COOL_NIGHT_LEAF_COLORS, LeafDrift } from "./LeafDrift";
 
 type Mover = {
   depth: number;
@@ -13,6 +14,8 @@ type Mover = {
 
 export function HeroScene() {
   const rootRef = useRef<HTMLDivElement>(null);
+  const { season, time } = useAtmosphere();
+  const night = time === "night";
 
   useGSAP(
     () => {
@@ -23,6 +26,7 @@ export function HeroScene() {
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         const hero = root.closest<HTMLElement>("[data-hero-section]") ?? root;
+        const ambient: gsap.core.Tween[] = [];
 
         gsap.fromTo(
           root,
@@ -33,14 +37,16 @@ export function HeroScene() {
         const clouds = gsap.utils.toArray<SVGGElement>(".scene-cloud", root);
         clouds.forEach((cloud, index) => {
           const direction = index % 2 === 0 ? 1 : -1;
-          gsap.to(cloud, {
-            x: direction * (20 + (index % 4) * 8),
-            duration: 22 + (index % 5) * 4,
-            repeat: -1,
-            yoyo: true,
-            ease: "sine.inOut",
-            delay: -index * 3.5,
-          });
+          ambient.push(
+            gsap.to(cloud, {
+              x: direction * (20 + (index % 4) * 8),
+              duration: 22 + (index % 5) * 4,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut",
+              delay: -index * 3.5,
+            }),
+          );
         });
 
         const swayers = gsap.utils.toArray<SVGGElement>("[data-sway]", root);
@@ -50,35 +56,67 @@ export function HeroScene() {
           const amount = Number(element.dataset.swayAmount ?? "0.8");
           if (!originX || !originY) return;
           gsap.set(element, { svgOrigin: `${originX} ${originY}` });
-          gsap.to(element, {
-            rotation: amount,
-            duration: 3.2 + (index % 5) * 0.42,
-            repeat: -1,
-            yoyo: true,
-            ease: "sine.inOut",
-            delay: -((index % 7) * 0.47),
-          });
+          ambient.push(
+            gsap.to(element, {
+              rotation: amount,
+              duration: 3.2 + (index % 5) * 0.42,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut",
+              delay: -((index % 7) * 0.47),
+            }),
+          );
         });
 
         const sunPulse = root.querySelector<SVGGElement>(".scene-sun-pulse");
         if (sunPulse) {
-          gsap.to(sunPulse, {
-            scale: 1.045,
-            transformOrigin: "50% 50%",
-            opacity: 0.9,
-            duration: 5.2,
-            repeat: -1,
-            yoyo: true,
-            ease: "sine.inOut",
-          });
+          ambient.push(
+            gsap.to(sunPulse, {
+              scale: 1.045,
+              transformOrigin: "50% 50%",
+              opacity: 0.9,
+              duration: 5.2,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut",
+            }),
+          );
         }
 
-        const birdA = root.querySelector(".scene-bird-a");
-        const birdB = root.querySelector(".scene-bird-b");
-        const birdC = root.querySelector(".scene-bird-c");
-        if (birdA) gsap.to(birdA, { x: 76, y: -16, duration: 11, repeat: -1, yoyo: true, ease: "sine.inOut" });
-        if (birdB) gsap.to(birdB, { x: -46, y: 14, duration: 9, repeat: -1, yoyo: true, ease: "sine.inOut" });
-        if (birdC) gsap.to(birdC, { x: 38, y: -10, duration: 13, repeat: -1, yoyo: true, ease: "sine.inOut" });
+        const balloons = gsap.utils.toArray<SVGGElement>(".scene-balloon", root);
+        balloons.forEach((balloon, index) => {
+          ambient.push(
+            gsap.to(balloon, {
+              x: (index % 2 === 0 ? 1 : -1) * (10 + (index % 3) * 5),
+              y: -(8 + (index % 3) * 5),
+              duration: 6.8 + (index % 4) * 1.5,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut",
+              delay: -index * 1.7,
+            }),
+          );
+        });
+
+        const birds = [
+          { selector: ".scene-bird-a", x: 76, y: -16, duration: 11 },
+          { selector: ".scene-bird-b", x: -46, y: 14, duration: 9 },
+          { selector: ".scene-bird-c", x: 38, y: -10, duration: 13 },
+        ];
+        birds.forEach((bird) => {
+          const element = root.querySelector(bird.selector);
+          if (!element) return;
+          ambient.push(
+            gsap.to(element, {
+              x: bird.x,
+              y: bird.y,
+              duration: bird.duration,
+              repeat: -1,
+              yoyo: true,
+              ease: "sine.inOut",
+            }),
+          );
+        });
 
         const skyLayer = root.querySelector("[data-scene-layer='sky']");
         const farLayer = root.querySelector("[data-scene-layer='far']");
@@ -99,6 +137,25 @@ export function HeroScene() {
           .to(midLayer, { yPercent: -5, ease: "none" }, 0)
           .to(nearLayer, { yPercent: -9, ease: "none" }, 0);
 
+        /* Ambient loops rest while the hero is offscreen or the tab is hidden. */
+        let inView = false;
+        const syncAmbient = () => {
+          const play = inView && !document.hidden;
+          root.dataset.inView = play ? "true" : "false";
+          ambient.forEach((tween) => (play ? tween.resume() : tween.pause()));
+        };
+        const observer = new IntersectionObserver(
+          (entries) => {
+            inView = entries[0]?.isIntersecting ?? false;
+            syncAmbient();
+          },
+          { rootMargin: "80px" },
+        );
+        observer.observe(hero);
+        const onVisibility = () => syncAmbient();
+        document.addEventListener("visibilitychange", onVisibility);
+
+        let removePointer: (() => void) | undefined;
         if (window.matchMedia("(pointer: fine)").matches) {
           const movers: Mover[] = gsap.utils
             .toArray<SVGGElement>("[data-scene-depth]", root)
@@ -132,25 +189,35 @@ export function HeroScene() {
 
           window.addEventListener("pointermove", onPointerMove, { passive: true });
           document.documentElement.addEventListener("pointerleave", reset);
-
-          return () => {
+          removePointer = () => {
             window.removeEventListener("pointermove", onPointerMove);
             document.documentElement.removeEventListener("pointerleave", reset);
           };
         }
 
-        return undefined;
+        return () => {
+          observer.disconnect();
+          document.removeEventListener("visibilitychange", onVisibility);
+          removePointer?.();
+        };
       });
 
       return () => mm.revert();
     },
-    { scope: rootRef },
+    { scope: rootRef, dependencies: [season, time], revertOnUpdate: true },
   );
 
   return (
     <div ref={rootRef} className="hero-scene" aria-hidden="true">
-      <FieldScene uid="hero" variant="day" />
-      <LeafDrift className="hero-leaves" count={18} colors={DAY_LEAF_COLORS} speed={1} />
+      <FieldScene key={`${season}-${time}`} uid="hero" season={season} time={time} />
+      <LeafDrift
+        key={`hero-leaves-${time}`}
+        className="hero-leaves"
+        count={night ? 14 : 18}
+        colors={night ? COOL_NIGHT_LEAF_COLORS : COOL_DAY_LEAF_COLORS}
+        opacity={night ? 0.72 : 0.9}
+        speed={1}
+      />
     </div>
   );
 }

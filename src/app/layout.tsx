@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, Instrument_Sans } from "next/font/google";
+import { AtmosphereProvider } from "@/components/AtmosphereProvider";
 import { Header } from "@/components/Header";
+import { ATMOSPHERE_PREPAINT_SCRIPT } from "@/lib/atmosphere";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -68,16 +70,21 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#8EC9E6",
-  colorScheme: "light",
+  themeColor: "#8fc2d8",
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${instrument.variable}`}>
+    <html lang="en" className={`${fraunces.variable} ${instrument.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: ATMOSPHERE_PREPAINT_SCRIPT }} />
+      </head>
       <body>
-        <Header />
-        {children}
+        <AtmosphereProvider>
+          <Header />
+          {children}
+        </AtmosphereProvider>
       </body>
     </html>
   );

@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { useGSAP } from "@/lib/gsap";
 import { site, navItems } from "@/content/site";
 import { DownloadIcon, LeafMark, MenuIcon, CloseIcon } from "@/components/ui/Icons";
+import { AtmosphereSwitcher, MobileAtmosphere } from "@/components/AtmosphereSwitcher";
 
 export function Header() {
   const headerRef = useRef<HTMLElement>(null);
@@ -15,12 +16,16 @@ export function Header() {
     () => {
       const header = headerRef.current;
       if (!header) return;
-      const trigger = ScrollTrigger.create({
-        start: 48,
-        end: "max",
-        toggleClass: { targets: header, className: "is-scrolled" },
-      });
-      return () => trigger.kill();
+      const syncScrolled = () => {
+        header.classList.toggle("is-scrolled", window.scrollY > 48);
+      };
+      syncScrolled();
+      window.addEventListener("scroll", syncScrolled, { passive: true });
+      window.addEventListener("resize", syncScrolled);
+      return () => {
+        window.removeEventListener("scroll", syncScrolled);
+        window.removeEventListener("resize", syncScrolled);
+      };
     },
     { scope: headerRef },
   );
@@ -100,6 +105,7 @@ export function Header() {
           </nav>
 
           <div className="site-header__actions">
+            <AtmosphereSwitcher />
             <a className="header-cta" href="#contact">
               Let&apos;s talk
             </a>
@@ -142,6 +148,7 @@ export function Header() {
               </a>
             ))}
           </nav>
+          <MobileAtmosphere />
           <div className="mobile-menu__footer">
             <p>{site.availability}</p>
             <a href={site.cv} className="button button--primary" download>

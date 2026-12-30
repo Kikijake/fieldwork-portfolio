@@ -1,6 +1,5 @@
-import type { ReactNode } from "react";
-
-type SceneVariant = "day" | "golden";
+import type { CSSProperties, ReactNode } from "react";
+import type { SceneTime, Season } from "@/lib/atmosphere";
 
 type TreePalette = {
   leaves: [string, string, string, string, string];
@@ -17,93 +16,137 @@ type ScenePalette = {
   sunEdge: string;
   glow: string;
   glowOpacity: number;
+  celestial: "sun" | "moon";
+  starColor: string;
   cloud: string;
   cloudShade: string;
+  cloudOpacity: number;
   mountainFar: [string, string];
   mountainNear: [string, string];
   mountainHaze: string;
+  mountainHazeOpacity: number;
+  snowOpacity: number;
   hillFar: [string, string];
   hillSun: [string, string];
   hillMid: [string, string];
   hillFront: [string, string];
   hillDeep: [string, string];
+  sunlitOpacity: number;
   path: [string, string];
   pathShade: string;
   tree: TreePalette;
   fieldShadow: string;
   speck: string;
   grass: [string, string, string, string, string];
+  mist: string;
+  mistOpacity: number;
   signWood: string;
   signWoodDark: string;
   signText: string;
+  lampOn: boolean;
+  lampMetal: string;
+  lampGlassOff: string;
+  lampGlow: string;
+  balloonGlow: string;
 };
 
-const DAY: ScenePalette = {
-  skyTop: "#5FAFDA",
-  skyMid: "#8EC9E6",
-  skyLow: "#E4EED8",
-  sunCore: "#FFFBE9",
-  sunEdge: "#FFE59D",
-  glow: "#FFF2C4",
-  glowOpacity: 0.62,
-  cloud: "#FFFDF4",
-  cloudShade: "#B8DCE9",
-  mountainFar: ["#7CA7B8", "#A8C9CE"],
-  mountainNear: ["#5C8D8B", "#87B3A9"],
-  mountainHaze: "#D7E7DD",
-  hillFar: ["#A4C783", "#7EAD75"],
-  hillSun: ["#B9D27A", "#78AC69"],
-  hillMid: ["#76A565", "#4F8A5B"],
-  hillFront: ["#5C9860", "#32704F"],
-  hillDeep: ["#3D7B54", "#245C43"],
-  path: ["#F8ECC8", "#EAD6A3"],
-  pathShade: "#CDB883",
+const COOL_DAY: ScenePalette = {
+  skyTop: "#6FAFD4",
+  skyMid: "#A3D0E2",
+  skyLow: "#E4EFE5",
+  sunCore: "#FFFCF0",
+  sunEdge: "#F6E3AE",
+  glow: "#FFF0C4",
+  glowOpacity: 0.52,
+  celestial: "sun",
+  starColor: "#F4F7FF",
+  cloud: "#FFFDF7",
+  cloudShade: "#B9D4DF",
+  cloudOpacity: 1,
+  mountainFar: ["#7C9EC0", "#A7C4D8"],
+  mountainNear: ["#5F87A1", "#88ADB9"],
+  mountainHaze: "#DCE9E8",
+  mountainHazeOpacity: 0.3,
+  snowOpacity: 0.62,
+  hillFar: ["#9BC0A2", "#76A890"],
+  hillSun: ["#B7CF9B", "#80AB8B"],
+  sunlitOpacity: 0.62,
+  hillMid: ["#6D9E83", "#4D816B"],
+  hillFront: ["#578E73", "#356F5C"],
+  hillDeep: ["#3B7460", "#27594B"],
+  path: ["#F0E8CE", "#DED0A8"],
+  pathShade: "#B9AE8A",
   tree: {
-    leaves: ["#1D4B39", "#2B6448", "#3E8055", "#69A65E", "#A2C66B"],
-    trunk: "#4C3628",
-    trunkLight: "#8A6648",
-    shadow: "#123B2D",
+    leaves: ["#234E47", "#336858", "#4A8368", "#78AD7E", "#B2D08B"],
+    trunk: "#493B31",
+    trunkLight: "#82684E",
+    shadow: "#153A33",
   },
-  fieldShadow: "#173F31",
-  speck: "#E7F0C2",
-  grass: ["#1E503D", "#286347", "#3E7D51", "#68A15A", "#9AC067"],
-  signWood: "#C99758",
-  signWoodDark: "#6B452D",
+  fieldShadow: "#1B443B",
+  speck: "#E7F0DC",
+  grass: ["#26554A", "#336955", "#4A8262", "#7AAA70", "#ADC88B"],
+  mist: "#F4F9F7",
+  mistOpacity: 0.46,
+  signWood: "#C49A62",
+  signWoodDark: "#654630",
   signText: "#FFF7E4",
+  lampOn: false,
+  lampMetal: "#55534C",
+  lampGlassOff: "#F3E7C6",
+  lampGlow: "#FFE2A0",
+  balloonGlow: "#FFE2A0",
 };
 
-const GOLDEN: ScenePalette = {
-  skyTop: "#7BA9C7",
-  skyMid: "#E7C9A2",
-  skyLow: "#F3B768",
-  sunCore: "#FFF4CE",
-  sunEdge: "#FFB65B",
-  glow: "#FFD58A",
-  glowOpacity: 0.8,
-  cloud: "#FFE5BE",
-  cloudShade: "#D19A86",
-  mountainFar: ["#777C94", "#B1857F"],
-  mountainNear: ["#4F6971", "#7B7E73"],
-  mountainHaze: "#EBC08A",
-  hillFar: ["#C2AE6C", "#8F9A61"],
-  hillSun: ["#D2A953", "#9A8E47"],
-  hillMid: ["#8A904F", "#526E4B"],
-  hillFront: ["#6B7D45", "#355941"],
-  hillDeep: ["#3F5A40", "#1F3E37"],
-  path: ["#FFDF9C", "#DDAF6B"],
-  pathShade: "#A97955",
+const COOL_NIGHT: ScenePalette = {
+  skyTop: "#081428",
+  skyMid: "#122A48",
+  skyLow: "#2B4A63",
+  sunCore: "#F8F4E2",
+  sunEdge: "#D5E1EC",
+  glow: "#A9C2EC",
+  glowOpacity: 0.4,
+  celestial: "moon",
+  starColor: "#EEF3FF",
+  cloud: "#5E7196",
+  cloudShade: "#2D3F63",
+  cloudOpacity: 0.5,
+  mountainFar: ["#2A4563", "#3D5F7C"],
+  mountainNear: ["#1E3A52", "#33566C"],
+  mountainHaze: "#9BBAD0",
+  mountainHazeOpacity: 0.16,
+  snowOpacity: 0.3,
+  hillFar: ["#275252", "#1E4348"],
+  hillSun: ["#2E5E58", "#234B4C"],
+  sunlitOpacity: 0.38,
+  hillMid: ["#214749", "#183A3F"],
+  hillFront: ["#1B3D3E", "#122E34"],
+  hillDeep: ["#112C31", "#0B1F25"],
+  path: ["#5F7172", "#3C4E52"],
+  pathShade: "#0F2025",
   tree: {
-    leaves: ["#173A33", "#254C3B", "#3D6242", "#7B8749", "#D2A553"],
-    trunk: "#3C2B25",
-    trunkLight: "#7A5541",
-    shadow: "#102C28",
+    leaves: ["#0E2A2B", "#163937", "#215046", "#346A57", "#7D9E7B"],
+    trunk: "#29231F",
+    trunkLight: "#59493B",
+    shadow: "#061719",
   },
-  fieldShadow: "#142F2C",
-  speck: "#FFE0A3",
-  grass: ["#18372F", "#254B39", "#3C6140", "#6D7F45", "#BB9C4F"],
-  signWood: "#B67F4B",
-  signWoodDark: "#573628",
-  signText: "#FFF2D8",
+  fieldShadow: "#051317",
+  speck: "#B8CFC4",
+  grass: ["#102B2C", "#183937", "#244A40", "#3C6652", "#7E9E7A"],
+  mist: "#B7C9DD",
+  mistOpacity: 0.16,
+  signWood: "#8A6A46",
+  signWoodDark: "#3A2B22",
+  signText: "#F6EACB",
+  lampOn: true,
+  lampMetal: "#23242B",
+  lampGlassOff: "#F3E7C6",
+  lampGlow: "#FFC76B",
+  balloonGlow: "#FFC76B",
+};
+
+const SCENE_PALETTES: Partial<Record<`${Season}-${SceneTime}`, ScenePalette>> = {
+  "cool-day": COOL_DAY,
+  "cool-night": COOL_NIGHT,
 };
 
 const OAK_BLOBS = [
@@ -273,6 +316,35 @@ function DistantTree({
   );
 }
 
+function Pine({
+  x,
+  y,
+  scale,
+  color,
+  highlight,
+  trunk,
+}: {
+  x: number;
+  y: number;
+  scale: number;
+  color: string;
+  highlight: string;
+  trunk: string;
+}) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <rect x={-4} y={-20} width={8} height={26} rx={2} fill={trunk} />
+      <path
+        d="M0 -132 L28 -82 L16 -82 L42 -38 L24 -38 L52 4 L-52 4 L-24 -38 L-42 -38 L-16 -82 L-28 -82 Z"
+        fill={color}
+      />
+      <path d="M0 -132 L28 -82 L16 -82 L6 -98 Z" fill={highlight} opacity={0.55} />
+      <path d="M4 -102 L40 -38 L24 -38 L10 -58 Z" fill={highlight} opacity={0.42} />
+      <path d="M2 -56 L48 4 L26 4 L10 -22 Z" fill={highlight} opacity={0.3} />
+    </g>
+  );
+}
+
 function Cloud({
   x,
   y,
@@ -428,34 +500,34 @@ function Flower({
   const leafSide = rng() > 0.5 ? 1 : -1;
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
-        <path
-          d={`M0 0 Q${(lean * 0.3).toFixed(1)} ${(-height * 0.5).toFixed(1)} ${lean.toFixed(1)} ${(-height).toFixed(1)}`}
-          fill="none"
-          stroke={stem}
-          strokeWidth={2.8}
-          strokeLinecap="round"
-        />
-        <path
-          d={`M${(lean * 0.32).toFixed(1)} ${(-height * 0.46).toFixed(1)} C${(lean * 0.32 + 14 * leafSide).toFixed(1)} ${(-height * 0.56).toFixed(1)} ${(lean * 0.32 + 20 * leafSide).toFixed(1)} ${(-height * 0.42).toFixed(1)} ${(lean * 0.32 + 17 * leafSide).toFixed(1)} ${(-height * 0.36).toFixed(1)} C${(lean * 0.32 + 9 * leafSide).toFixed(1)} ${(-height * 0.36).toFixed(1)} ${(lean * 0.32 + 4 * leafSide).toFixed(1)} ${(-height * 0.39).toFixed(1)} ${(lean * 0.32).toFixed(1)} ${(-height * 0.46).toFixed(1)} Z`}
-          fill="#4E8C59"
-        />
-        <g transform={`translate(${lean.toFixed(1)} ${(-height).toFixed(1)})`}>
-          {Array.from({ length: flower.petals }, (_, index) => {
-            const rotation = (360 / flower.petals) * index + (rng() - 0.5) * 12;
-            return (
-              <ellipse
-                key={index}
-                cx={0}
-                cy={-flower.radius * 0.62}
-                rx={flower.petalRx}
-                ry={flower.petalRy}
-                fill={index % 2 === 0 ? flower.petalFill : flower.petalAlt ?? flower.petalFill}
-                transform={`rotate(${rotation.toFixed(1)})`}
-              />
-            );
-          })}
-          <circle r={flower.centerR} fill={flower.center} />
-        </g>
+      <path
+        d={`M0 0 Q${(lean * 0.3).toFixed(1)} ${(-height * 0.5).toFixed(1)} ${lean.toFixed(1)} ${(-height).toFixed(1)}`}
+        fill="none"
+        stroke={stem}
+        strokeWidth={2.8}
+        strokeLinecap="round"
+      />
+      <path
+        d={`M${(lean * 0.32).toFixed(1)} ${(-height * 0.46).toFixed(1)} C${(lean * 0.32 + 14 * leafSide).toFixed(1)} ${(-height * 0.56).toFixed(1)} ${(lean * 0.32 + 20 * leafSide).toFixed(1)} ${(-height * 0.42).toFixed(1)} ${(lean * 0.32 + 17 * leafSide).toFixed(1)} ${(-height * 0.36).toFixed(1)} C${(lean * 0.32 + 9 * leafSide).toFixed(1)} ${(-height * 0.36).toFixed(1)} ${(lean * 0.32 + 4 * leafSide).toFixed(1)} ${(-height * 0.39).toFixed(1)} ${(lean * 0.32).toFixed(1)} ${(-height * 0.46).toFixed(1)} Z`}
+        fill="#4E8C59"
+      />
+      <g transform={`translate(${lean.toFixed(1)} ${(-height).toFixed(1)})`}>
+        {Array.from({ length: flower.petals }, (_, index) => {
+          const rotation = (360 / flower.petals) * index + (rng() - 0.5) * 12;
+          return (
+            <ellipse
+              key={index}
+              cx={0}
+              cy={-flower.radius * 0.62}
+              rx={flower.petalRx}
+              ry={flower.petalRy}
+              fill={index % 2 === 0 ? flower.petalFill : flower.petalAlt ?? flower.petalFill}
+              transform={`rotate(${rotation.toFixed(1)})`}
+            />
+          );
+        })}
+        <circle r={flower.centerR} fill={flower.center} />
+      </g>
     </g>
   );
 }
@@ -537,22 +609,260 @@ function GrassField({ palette }: { palette: ScenePalette }) {
   );
 }
 
+/* ---------- Cool-season details: stars, mist, pines, balloons, lamp ---------- */
+
+const STARS = (() => {
+  const rng = makeRng(4172);
+  return Array.from({ length: 48 }, () => {
+    const big = rng() > 0.88;
+    return {
+      x: rng() * 1600,
+      y: 16 + rng() * 404,
+      r: big ? 2.1 + rng() * 0.8 : 0.8 + rng() * 1.3,
+      min: 0.22 + rng() * 0.22,
+      max: 0.7 + rng() * 0.3,
+      delay: rng() * 5.2,
+      duration: 3.4 + rng() * 3.4,
+    };
+  });
+})();
+
+const SPARKLES = [
+  { x: 886, y: 86, scale: 0.85, delay: 0.4, duration: 5.2 },
+  { x: 1282, y: 92, scale: 1, delay: 2.1, duration: 6.1 },
+  { x: 1446, y: 214, scale: 0.7, delay: 1.2, duration: 4.6 },
+  { x: 702, y: 62, scale: 0.65, delay: 3.1, duration: 5.8 },
+  { x: 1128, y: 356, scale: 0.6, delay: 0.9, duration: 4.9 },
+];
+
+function StarField({ color }: { color: string }) {
+  return (
+    <g className="scene-stars">
+      {STARS.map((star, index) => (
+        <circle
+          key={`star-${index}`}
+          className="scene-star"
+          cx={star.x.toFixed(1)}
+          cy={star.y.toFixed(1)}
+          r={star.r.toFixed(2)}
+          fill={color}
+          opacity={star.min}
+          style={
+            {
+              "--star-min": star.min.toFixed(2),
+              "--star-max": star.max.toFixed(2),
+              animationDelay: `-${star.delay.toFixed(2)}s`,
+              animationDuration: `${star.duration.toFixed(2)}s`,
+            } as CSSProperties
+          }
+        />
+      ))}
+      {SPARKLES.map((sparkle, index) => (
+        <path
+          key={`sparkle-${index}`}
+          className="scene-star"
+          d="M0 -10 L2.4 -2.4 L10 0 L2.4 2.4 L0 10 L-2.4 2.4 L-10 0 L-2.4 -2.4 Z"
+          transform={`translate(${sparkle.x} ${sparkle.y}) scale(${sparkle.scale})`}
+          fill={color}
+          opacity={0.5}
+          style={
+            {
+              "--star-min": "0.3",
+              "--star-max": "0.92",
+              animationDelay: `-${sparkle.delay}s`,
+              animationDuration: `${sparkle.duration}s`,
+            } as CSSProperties
+          }
+        />
+      ))}
+    </g>
+  );
+}
+
+function MistBands({ layer, palette }: { layer: "far" | "mid"; palette: ScenePalette }) {
+  if (palette.mistOpacity <= 0) return null;
+  const banks =
+    layer === "far"
+      ? [
+          { cx: 150, cy: 640, rx: 330, ry: 44 },
+          { cx: 640, cy: 614, rx: 420, ry: 50 },
+          { cx: 1120, cy: 642, rx: 360, ry: 46 },
+          { cx: 1540, cy: 648, rx: 250, ry: 40 },
+        ]
+      : [
+          { cx: 60, cy: 752, rx: 330, ry: 34 },
+          { cx: 760, cy: 778, rx: 360, ry: 36 },
+          { cx: 1420, cy: 748, rx: 330, ry: 36 },
+        ];
+  return (
+    <g className={`scene-mist scene-mist--${layer}`} fill={palette.mist} opacity={palette.mistOpacity}>
+      {banks.map((bank, index) => (
+        <g key={index}>
+          <ellipse cx={bank.cx - bank.rx * 0.34} cy={bank.cy - bank.ry * 0.2} rx={bank.rx * 0.55} ry={bank.ry * 0.78} />
+          <ellipse cx={bank.cx + bank.rx * 0.26} cy={bank.cy - bank.ry * 0.3} rx={bank.rx * 0.5} ry={bank.ry * 0.82} />
+          <ellipse cx={bank.cx} cy={bank.cy} rx={bank.rx} ry={bank.ry * 0.58} />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+type BalloonSpec = {
+  x: number;
+  y: number;
+  scale: number;
+  tilt: number;
+  colors: [string, string, string];
+};
+
+const BALLOONS_DESKTOP: BalloonSpec[] = [
+  { x: 918, y: 246, scale: 0.58, tilt: -6, colors: ["#E9B44C", "#C9684A", "#FBF4E2"] },
+  { x: 1330, y: 168, scale: 0.84, tilt: 5, colors: ["#4F8A5B", "#E9B44C", "#FBF4E2"] },
+  { x: 1150, y: 98, scale: 0.4, tilt: -3, colors: ["#C9684A", "#6B9CC2", "#FBF4E2"] },
+  { x: 1404, y: 334, scale: 0.3, tilt: 4, colors: ["#A8C66C", "#D98565", "#FBF4E2"] },
+];
+
+const BALLOONS_MOBILE: BalloonSpec[] = [
+  { x: 748, y: 116, scale: 0.36, tilt: -5, colors: ["#E9B44C", "#C9684A", "#FBF4E2"] },
+  { x: 892, y: 76, scale: 0.28, tilt: 2, colors: ["#C9684A", "#6B9CC2", "#FBF4E2"] },
+  { x: 992, y: 292, scale: 0.44, tilt: 4, colors: ["#4F8A5B", "#E9B44C", "#FBF4E2"] },
+];
+
+const BALLOON_ENVELOPE =
+  "M0 -64 C30 -64 46 -40 46 -14 C46 14 22 40 10 58 L-10 58 C-22 40 -46 14 -46 -14 C-46 -40 -30 -64 0 -64 Z";
+
+function Balloon({ uid, spec, lit, index }: { uid: string; spec: BalloonSpec; lit: boolean; index: number }) {
+  const [left, right, center] = spec.colors;
+  return (
+    <g transform={`translate(${spec.x} ${spec.y}) rotate(${spec.tilt}) scale(${spec.scale})`}>
+      <g className="scene-balloon" data-balloon-index={index}>
+        {lit && <circle cx={0} cy={2} r={116} fill={`url(#${uid}-balloon-glow)`} opacity={0.9} />}
+        <path d={BALLOON_ENVELOPE} fill={center} />
+        <path
+          d="M0 -64 C-26 -64 -46 -40 -46 -14 C-46 14 -22 40 -10 58 L-4 58 C-14 38 -25 12 -24 -14 C-23 -40 -12 -58 0 -64 Z"
+          fill={left}
+        />
+        <path
+          d="M0 -64 C26 -64 46 -40 46 -14 C46 14 22 40 10 58 L4 58 C14 38 25 12 24 -14 C23 -40 12 -58 0 -64 Z"
+          fill={right}
+        />
+        <path d="M-12 42 C-6 46 6 46 12 42 L10 58 L-10 58 Z" fill={right} opacity={0.9} />
+        {lit && <path d={BALLOON_ENVELOPE} fill={`url(#${uid}-lantern)`} opacity={0.62} />}
+        <ellipse
+          cx={-16}
+          cy={-42}
+          rx={9}
+          ry={15}
+          fill="#FFFDF4"
+          opacity={lit ? 0.18 : 0.32}
+          transform="rotate(24 -16 -42)"
+        />
+        <path d="M-8 57 L-9 78 M8 57 L9 78" fill="none" stroke="#3F3329" strokeWidth={2.2} strokeLinecap="round" />
+        <rect x={-14} y={77} width={28} height={19} rx={4} fill="#6B452D" />
+        <rect x={-16} y={75} width={32} height={5} rx={2.5} fill="#8A5A36" />
+        {lit && <circle cx={0} cy={82} r={6} fill="#FFE6A6" opacity={0.95} />}
+      </g>
+    </g>
+  );
+}
+
+/** Hanging lantern on the desktop signpost, raised clear above the sign and contact note. */
+function SignLamp({ uid, p }: { uid: string; p: ScenePalette }) {
+  return (
+    <g>
+      {p.lampOn && (
+        <>
+          <circle cx={-82} cy={592} r={150} fill={`url(#${uid}-lamp-glow)`} />
+          <ellipse cx={-82} cy={904} rx={172} ry={28} fill={p.lampGlow} opacity={0.18} />
+        </>
+      )}
+      <path
+        d="M-2 588 C-22 560 -52 546 -82 554"
+        fill="none"
+        stroke={p.lampMetal}
+        strokeWidth={7}
+        strokeLinecap="round"
+      />
+      <path d="M-82 554 L-82 570" stroke={p.lampMetal} strokeWidth={3.5} strokeLinecap="round" />
+      <path d="M-100 582 L-64 582 L-72 568 L-92 568 Z" fill={p.lampMetal} />
+      <rect
+        x={-96}
+        y={582}
+        width={28}
+        height={32}
+        rx={7}
+        fill={p.lampOn ? `url(#${uid}-lamp-glass)` : p.lampGlassOff}
+        stroke={p.lampMetal}
+        strokeWidth={3}
+      />
+      <rect x={-102} y={612} width={40} height={8} rx={3.5} fill={p.lampMetal} />
+      {p.lampOn && (
+        <>
+          <circle cx={-82} cy={598} r={14} fill="#FFF4CE" opacity={0.92} />
+          <path d="M-82 583 L-82 613 M-95 598 L-69 598" stroke={p.lampMetal} strokeWidth={2} opacity={0.35} />
+        </>
+      )}
+    </g>
+  );
+}
+
+/** Free-standing lamp post used on the mobile scene. */
+function LampPost({ uid, p }: { uid: string; p: ScenePalette }) {
+  return (
+    <g>
+      {p.lampOn && (
+        <>
+          <ellipse cx={-72} cy={902} rx={156} ry={26} fill={p.lampGlow} opacity={0.18} />
+          <circle cx={-72} cy={602} r={156} fill={`url(#${uid}-lamp-glow)`} />
+        </>
+      )}
+      <rect x={-6} y={576} width={12} height={352} rx={5} fill={p.lampMetal} />
+      <rect x={-2.5} y={580} width={3.5} height={338} rx={1.5} fill={p.lampGlassOff} opacity={0.14} />
+      <rect x={-12} y={914} width={24} height={14} rx={4} fill={p.lampMetal} />
+      <path d="M0 590 C-16 564 -44 554 -72 562" fill="none" stroke={p.lampMetal} strokeWidth={7} strokeLinecap="round" />
+      <path d="M0 620 C-14 596 -36 578 -72 566" fill="none" stroke={p.lampMetal} strokeWidth={3} strokeLinecap="round" opacity={0.7} />
+      <path d="M-72 562 L-72 576" stroke={p.lampMetal} strokeWidth={3.5} strokeLinecap="round" />
+      <path d="M-90 588 L-54 588 L-62 574 L-82 574 Z" fill={p.lampMetal} />
+      <rect
+        x={-86}
+        y={588}
+        width={28}
+        height={32}
+        rx={7}
+        fill={p.lampOn ? `url(#${uid}-lamp-glass)` : p.lampGlassOff}
+        stroke={p.lampMetal}
+        strokeWidth={3}
+      />
+      <rect x={-92} y={618} width={40} height={8} rx={3.5} fill={p.lampMetal} />
+      {p.lampOn && (
+        <>
+          <circle cx={-72} cy={604} r={14} fill="#FFF4CE" opacity={0.92} />
+          <path d="M-72 589 L-72 619 M-87 604 L-57 604" stroke={p.lampMetal} strokeWidth={2} opacity={0.35} />
+        </>
+      )}
+    </g>
+  );
+}
+
 export function FieldScene({
   uid,
-  variant = "day",
+  season = "cool",
+  time = "day",
   className = "",
 }: {
   uid: string;
-  variant?: SceneVariant;
+  season?: Season;
+  time?: SceneTime;
   className?: string;
 }) {
-  const p = variant === "day" ? DAY : GOLDEN;
+  const p = SCENE_PALETTES[`${season}-${time}`] ?? (time === "night" ? COOL_NIGHT : COOL_DAY);
+  const isNight = time === "night";
   const id = (name: string) => `${uid}-${name}`;
   const url = (name: string) => `url(#${id(name)})`;
 
   return (
     <svg
-      className={`field-scene ${className}`}
+      className={`field-scene scene-arrive ${className}`}
       viewBox="0 0 1600 900"
       preserveAspectRatio="xMidYMax slice"
       aria-hidden="true"
@@ -607,28 +917,75 @@ export function FieldScene({
           <stop offset="0%" stopColor={p.path[0]} />
           <stop offset="100%" stopColor={p.path[1]} />
         </linearGradient>
+        <radialGradient id={id("balloon-glow")} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor={p.balloonGlow} stopOpacity="0.72" />
+          <stop offset="42%" stopColor={p.balloonGlow} stopOpacity="0.26" />
+          <stop offset="100%" stopColor={p.balloonGlow} stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={id("lantern")} cx="50%" cy="60%" r="62%">
+          <stop offset="0%" stopColor="#FFF6D8" stopOpacity="0.95" />
+          <stop offset="52%" stopColor={p.balloonGlow} stopOpacity="0.62" />
+          <stop offset="100%" stopColor={p.balloonGlow} stopOpacity="0.05" />
+        </radialGradient>
+        <radialGradient id={id("lamp-glow")} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor={p.lampGlow} stopOpacity="0.68" />
+          <stop offset="45%" stopColor={p.lampGlow} stopOpacity="0.26" />
+          <stop offset="100%" stopColor={p.lampGlow} stopOpacity="0" />
+        </radialGradient>
+        <radialGradient id={id("lamp-glass")} cx="50%" cy="46%" r="62%">
+          <stop offset="0%" stopColor="#FFF8DE" />
+          <stop offset="60%" stopColor="#FFD98A" />
+          <stop offset="100%" stopColor="#F0B45C" />
+        </radialGradient>
       </defs>
 
       <rect x="-40" y="-40" width="1680" height="1000" fill={url("sky")} />
+      {isNight && <StarField color={p.starColor} />}
 
-      {/* Sky: sun, clouds and birds */}
+      {/* Sky: sun or moon, balloons, clouds and birds */}
       <g data-scene-layer="sky">
         <g data-scene-depth="0.16">
           <g className="scene-desktop">
             <g transform="translate(1112 190)">
               <circle r="320" fill={url("glow")} />
               <g className="scene-sun-pulse">
-                <circle r="112" fill="none" stroke={p.sunCore} strokeWidth="2" opacity="0.34" />
-                <circle r="87" fill={url("sun")} />
+                {p.celestial === "moon" ? (
+                  <>
+                    <circle r="122" fill="none" stroke={p.sunCore} strokeWidth="2" opacity="0.2" />
+                    <circle r="78" fill={url("sun")} />
+                    <circle cx="-24" cy="-16" r="13" fill={p.mountainFar[1]} opacity="0.42" />
+                    <circle cx="22" cy="24" r="9" fill={p.mountainFar[1]} opacity="0.34" />
+                    <circle cx="27" cy="-28" r="6.5" fill={p.mountainFar[1]} opacity="0.3" />
+                    <circle cx="-8" cy="38" r="5.5" fill={p.mountainFar[1]} opacity="0.28" />
+                  </>
+                ) : (
+                  <>
+                    <circle r="112" fill="none" stroke={p.sunCore} strokeWidth="2" opacity="0.34" />
+                    <circle r="87" fill={url("sun")} />
+                  </>
+                )}
               </g>
             </g>
           </g>
           <g className="scene-mobile">
-            <g transform="translate(822 170)">
-              <circle r="280" fill={url("glow")} />
+            <g transform={isNight ? "translate(822 96)" : "translate(822 170)"}>
+              <circle r="270" fill={url("glow")} />
               <g className="scene-sun-pulse">
-                <circle r="96" fill="none" stroke={p.sunCore} strokeWidth="2" opacity="0.34" />
-                <circle r="75" fill={url("sun")} />
+                {p.celestial === "moon" ? (
+                  <>
+                    <circle r="102" fill="none" stroke={p.sunCore} strokeWidth="2" opacity="0.2" />
+                    <circle r="70" fill={url("sun")} />
+                    <circle cx="-21" cy="-14" r="11.5" fill={p.mountainFar[1]} opacity="0.42" />
+                    <circle cx="19" cy="21" r="8" fill={p.mountainFar[1]} opacity="0.34" />
+                    <circle cx="24" cy="-25" r="6" fill={p.mountainFar[1]} opacity="0.3" />
+                    <circle cx="-7" cy="34" r="5" fill={p.mountainFar[1]} opacity="0.28" />
+                  </>
+                ) : (
+                  <>
+                    <circle r="96" fill="none" stroke={p.sunCore} strokeWidth="2" opacity="0.34" />
+                    <circle r="75" fill={url("sun")} />
+                  </>
+                )}
               </g>
             </g>
           </g>
@@ -636,22 +993,93 @@ export function FieldScene({
 
         <g data-scene-depth="0.34">
           <g className="scene-desktop">
-            <Cloud x={286} y={178} scale={1.08} className="scene-cloud scene-cloud-a" fill={p.cloud} shade={p.cloudShade} />
-            <Cloud x={710} y={104} scale={0.62} opacity={0.82} className="scene-cloud scene-cloud-b" fill={p.cloud} shade={p.cloudShade} />
-            <Cloud x={1480} y={238} scale={0.8} opacity={0.78} className="scene-cloud scene-cloud-c" fill={p.cloud} shade={p.cloudShade} />
-            <Cloud x={530} y={314} scale={0.46} opacity={0.58} className="scene-cloud scene-cloud-d" fill={p.cloud} shade={p.cloudShade} />
+            <Cloud
+              x={286}
+              y={178}
+              scale={1.08}
+              opacity={0.92 * p.cloudOpacity}
+              className="scene-cloud scene-cloud-a"
+              fill={p.cloud}
+              shade={p.cloudShade}
+            />
+            <Cloud
+              x={710}
+              y={104}
+              scale={0.62}
+              opacity={0.82 * p.cloudOpacity}
+              className="scene-cloud scene-cloud-b"
+              fill={p.cloud}
+              shade={p.cloudShade}
+            />
+            <Cloud
+              x={1480}
+              y={238}
+              scale={0.8}
+              opacity={0.78 * p.cloudOpacity}
+              className="scene-cloud scene-cloud-c"
+              fill={p.cloud}
+              shade={p.cloudShade}
+            />
+            <Cloud
+              x={530}
+              y={314}
+              scale={0.46}
+              opacity={0.58 * p.cloudOpacity}
+              className="scene-cloud scene-cloud-d"
+              fill={p.cloud}
+              shade={p.cloudShade}
+            />
           </g>
           <g className="scene-mobile">
-            <Cloud x={690} y={106} scale={0.54} opacity={0.84} className="scene-cloud scene-cloud-b" fill={p.cloud} shade={p.cloudShade} />
-            <Cloud x={940} y={264} scale={0.46} opacity={0.7} className="scene-cloud scene-cloud-c" fill={p.cloud} shade={p.cloudShade} />
+            <Cloud
+              x={690}
+              y={106}
+              scale={0.54}
+              opacity={0.84 * p.cloudOpacity}
+              className="scene-cloud scene-cloud-b"
+              fill={p.cloud}
+              shade={p.cloudShade}
+            />
+            <Cloud
+              x={940}
+              y={264}
+              scale={0.46}
+              opacity={0.7 * p.cloudOpacity}
+              className="scene-cloud scene-cloud-c"
+              fill={p.cloud}
+              shade={p.cloudShade}
+            />
           </g>
         </g>
 
-        <g className="scene-desktop" data-scene-depth="0.22" opacity="0.48" fill="none" stroke={p.tree.trunk} strokeLinecap="round" strokeWidth="3">
-          <path className="scene-bird scene-bird-a" d="M872 152 Q884 142 896 152 Q908 142 920 152" transform="translate(0 0)" />
-          <path className="scene-bird scene-bird-b" d="M954 118 Q962 111 970 118 Q978 111 986 118" opacity="0.7" />
-          <path className="scene-bird scene-bird-c" d="M1004 186 Q1011 180 1018 186 Q1025 180 1032 186" opacity="0.6" />
+        <g data-scene-depth="0.26">
+          <g className="scene-desktop">
+            {BALLOONS_DESKTOP.map((spec, index) => (
+              <Balloon key={`balloon-d-${index}`} uid={uid} spec={spec} lit={isNight} index={index} />
+            ))}
+          </g>
+          <g className="scene-mobile">
+            {BALLOONS_MOBILE.map((spec, index) => (
+              <Balloon key={`balloon-m-${index}`} uid={uid} spec={spec} lit={isNight} index={index + 4} />
+            ))}
+          </g>
         </g>
+
+        {!isNight && (
+          <g
+            className="scene-desktop"
+            data-scene-depth="0.22"
+            opacity="0.48"
+            fill="none"
+            stroke={p.tree.trunk}
+            strokeLinecap="round"
+            strokeWidth="3"
+          >
+            <path className="scene-bird scene-bird-a" d="M872 152 Q884 142 896 152 Q908 142 920 152" transform="translate(0 0)" />
+            <path className="scene-bird scene-bird-b" d="M954 118 Q962 111 970 118 Q978 111 986 118" opacity="0.7" />
+            <path className="scene-bird scene-bird-c" d="M1004 186 Q1011 180 1018 186 Q1025 180 1032 186" opacity="0.6" />
+          </g>
+        )}
       </g>
 
       {/* Far mountains, haze and treeline */}
@@ -667,7 +1095,7 @@ export function FieldScene({
             <path d="M1268 492 L1314 560 L1282 542 L1254 566 L1222 524 Z" opacity="0.5" />
             <path d="M1492 500 L1530 558 L1504 540 L1478 560 Z" opacity="0.35" />
           </g>
-          <g fill={p.sunCore} opacity="0.72">
+          <g fill={p.sunCore} opacity={p.snowOpacity}>
             <path d="M342 486 L366 526 L346 520 L332 530 L310 510 Z" />
             <path d="M574 458 L600 502 L580 494 L562 504 L548 488 Z" />
             <path d="M1268 492 L1294 530 L1274 520 L1258 532 L1242 512 Z" />
@@ -677,11 +1105,12 @@ export function FieldScene({
             d="M-60 652 C124 606 286 586 440 616 C594 646 722 636 862 598 C1004 560 1140 570 1276 600 C1414 630 1524 618 1660 588 L1660 780 L-60 780 Z"
             fill={url("mtnNear")}
           />
-          <rect x="-20" y="612" width="1640" height="72" fill={p.mountainHaze} opacity="0.22" />
+          <rect x="-20" y="612" width="1640" height="72" fill={p.mountainHaze} opacity={p.mountainHazeOpacity} />
+          <MistBands layer="far" palette={p} />
         </g>
       </g>
 
-      {/* Rolling fields, winding path and midground trees */}
+      {/* Rolling Shan hills, mist, pines, winding path and midground trees */}
       <g data-scene-layer="mid">
         <g data-scene-depth="0.4">
           <path
@@ -691,7 +1120,7 @@ export function FieldScene({
           <path
             d="M640 664 C842 624 1024 600 1220 612 C1396 624 1532 612 1660 596 L1660 980 L560 980 Z"
             fill={url("hillSun")}
-            opacity={variant === "day" ? 0.72 : 0.78}
+            opacity={p.sunlitOpacity}
           />
           <path
             d="M-60 690 C124 652 318 636 516 654 C702 672 842 698 1000 720 C772 750 432 760 -60 764 Z"
@@ -701,6 +1130,7 @@ export function FieldScene({
             d="M-60 736 C168 692 402 704 636 732 C838 756 1018 764 1206 738 C1372 714 1528 694 1660 708 L1660 980 L-60 980 Z"
             fill={url("hillFront")}
           />
+          <MistBands layer="mid" palette={p} />
           <g opacity="0.34" fill="none" stroke={p.speck} strokeLinecap="round">
             <path d="M70 704 C224 676 372 674 512 692" strokeWidth="2.5" />
             <path d="M900 742 C988 752 1098 748 1190 726" strokeWidth="3" />
@@ -727,6 +1157,14 @@ export function FieldScene({
           <DistantTree x={1508} y={624} scale={0.4} color={p.tree.leaves[1]} highlight={p.tree.leaves[3]} />
           <DistantTree x={1568} y={632} scale={0.3} color={p.tree.leaves[0]} highlight={p.tree.leaves[2]} />
 
+          {/* Shan pines along the ridges */}
+          <Pine x={338} y={658} scale={0.46} color={p.tree.leaves[1]} highlight={p.tree.leaves[3]} trunk={p.tree.trunk} />
+          <Pine x={384} y={652} scale={0.34} color={p.tree.leaves[0]} highlight={p.tree.leaves[2]} trunk={p.tree.trunk} />
+          <Pine x={300} y={648} scale={0.28} color={p.tree.leaves[2]} highlight={p.tree.leaves[3]} trunk={p.tree.trunk} />
+          <Pine x={1222} y={630} scale={0.28} color={p.tree.leaves[1]} highlight={p.tree.leaves[3]} trunk={p.tree.trunk} />
+          <Pine x={1286} y={636} scale={0.42} color={p.tree.leaves[1]} highlight={p.tree.leaves[3]} trunk={p.tree.trunk} />
+          <Pine x={1334} y={632} scale={0.32} color={p.tree.leaves[0]} highlight={p.tree.leaves[2]} trunk={p.tree.trunk} />
+
           {/* Foreground hill / meadow */}
           <path
             d="M-60 812 C184 778 430 804 690 834 C966 866 1250 832 1660 788 L1660 980 L-60 980 Z"
@@ -737,7 +1175,7 @@ export function FieldScene({
             fill={p.hillDeep[0]}
             opacity="0.42"
           />
-          {/* Sunlit path winding through the meadow */}
+          {/* Moonlit or sunlit path winding through the meadow */}
           <path
             d="M1012 624 C1000 648 940 666 912 690 C884 714 898 740 950 758 C1010 780 1000 818 912 840 C832 860 812 880 798 930 L900 930 C914 886 970 870 1030 846 C1106 816 1092 776 1012 748 C960 732 956 714 984 696 C1014 678 1038 650 1026 624 Z"
             fill={p.pathShade}
@@ -760,11 +1198,10 @@ export function FieldScene({
           <g className="scene-mobile">
             <Tree uid={`${uid}-mobile-left`} x={694} y={788} scale={0.56} seed={91} palette={p.tree} sway={0.8} />
           </g>
-
         </g>
       </g>
 
-      {/* Framing trees, signpost, grasses and wildflowers */}
+      {/* Framing trees, signpost lamp, grasses and wildflowers */}
       <g data-scene-layer="near">
         <g data-scene-depth="0.58">
           <g className="scene-desktop">
@@ -778,12 +1215,16 @@ export function FieldScene({
         <g data-scene-depth="0.78">
           <g className="scene-mobile">
             <Tree uid={`${uid}-mobile-left-front`} x={632} y={910} scale={0.8} seed={59} palette={p.tree} sway={0.7} />
+            <g transform="translate(968 10) scale(0.94)">
+              <LampPost uid={uid} p={p} />
+            </g>
           </g>
 
           <g className="scene-desktop" transform="translate(1376 0)">
             <ellipse cx={0} cy={904} rx={54} ry={10} fill={p.fieldShadow} opacity="0.38" />
-            <rect x={-7} y={686} width={14} height={224} rx={4} fill={p.signWoodDark} />
-            <rect x={-3} y={686} width={4} height={218} rx={2} fill={p.signWood} opacity="0.42" />
+            <rect x={-7} y={568} width={14} height={342} rx={4} fill={p.signWoodDark} />
+            <rect x={-3} y={574} width={4} height={334} rx={2} fill={p.signWood} opacity="0.42" />
+            <SignLamp uid={uid} p={p} />
             <g transform="rotate(-3 0 722)">
               <rect x={-100} y={702} width={200} height={44} rx={8} fill={p.signWoodDark} />
               <rect x={-96} y={696} width={196} height={44} rx={8} fill={p.signWood} />
@@ -806,7 +1247,9 @@ export function FieldScene({
           </g>
 
           <GrassField palette={p} />
-          <FlowerField />
+          <g className={isNight ? "scene-flowers scene-flowers--night" : "scene-flowers"}>
+            <FlowerField />
+          </g>
 
           {/* A few low bushes frame the bottom corners */}
           <g opacity="0.96">
