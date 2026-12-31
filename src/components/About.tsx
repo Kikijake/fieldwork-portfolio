@@ -9,21 +9,6 @@ const facts = [
   { label: "Availability", value: "Open to full-time roles & freelance work" },
 ];
 
-const principles = [
-  {
-    title: "Make it make sense.",
-    body: "Good software starts with understanding the real business, not the first ticket. I ask questions early and keep the model honest.",
-  },
-  {
-    title: "Make it hold.",
-    body: "Reliability is designed into data flow, state and failure paths. I care about what happens when the network drops or the queue backs up.",
-  },
-  {
-    title: "Leave the field clearer.",
-    body: "Write the spec, the test and the handover note. The next person should be able to move faster because the work is legible.",
-  },
-];
-
 export function About() {
   return (
     <section id="about" className="about section-paper">
@@ -32,29 +17,34 @@ export function About() {
         <div className="about__aside" data-reveal>
           <p className="section-kicker">
             <LeafMark className="section-kicker__mark" />
-            Field Notes
+            About
           </p>
-          <h2 className="section-title about__title">The person behind the product.</h2>
+          <h2 className="section-title about__title">The person behind the projects.</h2>
           <p className="about__aside-note">
-            Notes on how I got here, what I care about, and how I like to work.
+            Engineer, teammate and maker — based in Yangon, building for people I know and people I may
+            never meet.
           </p>
         </div>
 
         <div className="about__body">
           <p className="about__lead" data-reveal>
-            I like the whole field — the architecture, the edge cases, and the people who have to use it.
+            I build for real people — and I like knowing exactly whose day gets a little easier.
           </p>
           <p data-reveal>
-            I&apos;m Ye Htet San, a full-stack software engineer with more than two years of experience
-            building business software. I started in transactional systems and enterprise telecom
-            integrations, then moved deeper into product engineering. Today I work on ZayOS, a multi-tenant
-            omnichannel commerce platform at KME Solutions.
+            I&apos;m Ye Htet San, a full-stack software engineer in Yangon. I started with small sites for
+            people close to me: a Valentine&apos;s gift for my girlfriend, a portfolio for a friend heading
+            abroad to work in a bakery, and a page for a friend working toward becoming a teacher. Those
+            projects taught me to care about the person on the other side of the screen, not just the code.
           </p>
           <p data-reveal>
-            Most of the work is translation: turning a messy business need into a data model, a clear
-            interface and a system that keeps behaving when things go wrong. Alongside client work, I
-            planned, built and launched my own commercial product, Tokenation. I also mentor developers,
-            review code and look after production deployments.
+            Since then I&apos;ve built client websites, launched a digital storefront of my own, and joined
+            KME Solutions, where I work on ZayOS — a multi-tenant commerce platform for orders, payments,
+            inventory and delivery. I also mentor two junior developers, review pull requests and keep an
+            eye on production.
+          </p>
+          <p data-reveal>
+            Most of the work is translation: listening, understanding how a business really runs, then
+            turning that into something clear, dependable and easy to use.
           </p>
 
           <dl className="about__facts" data-reveal>
@@ -88,20 +78,6 @@ export function About() {
           </div>
           <p className="about__portrait-note">Full-stack engineer, field notes in hand.</p>
         </figure>
-      </div>
-
-      <div className="shell">
-        <div className="about__principles">
-          {principles.map((principle) => (
-            <article key={principle.title} className="principle" data-reveal>
-              <span className="principle__mark" aria-hidden="true">
-                <LeafMark />
-              </span>
-              <h3>{principle.title}</h3>
-              <p>{principle.body}</p>
-            </article>
-          ))}
-        </div>
       </div>
     </section>
   );

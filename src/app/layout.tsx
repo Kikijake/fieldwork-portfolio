@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     template: "%s · Fieldwork",
   },
   description:
-    "Ye Htet San is a full-stack software engineer in Yangon, Myanmar, building reliable SaaS, commerce and web products. Explore selected work, field notes and a living illustrated countryside.",
+    "Ye Htet San is a full-stack software engineer in Yangon, Myanmar. I build for real people — from a Valentine's gift for someone I love to software that businesses run on.",
   keywords: [
     "Ye Htet San",
     "Full Stack Software Engineer",
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     title: "Ye Htet San — Fieldwork | Full-Stack Software Engineer",
     description:
-      "Calm software for complicated work. Selected work, field notes and a living illustrated countryside by Ye Htet San.",
+      "I build for real people — from a Valentine's gift for someone I love to software that businesses run on. Eleven projects and a living illustrated countryside by Ye Htet San.",
     siteName: "Fieldwork — Ye Htet San",
     images: [
       {
@@ -59,7 +59,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Ye Htet San — Fieldwork | Full-Stack Software Engineer",
     description:
-      "Calm software for complicated work. Selected work, field notes and a living illustrated countryside by Ye Htet San.",
+      "I build for real people — from a Valentine's gift for someone I love to software that businesses run on.",
     images: ["/og-image.png"],
   },
   icons: {

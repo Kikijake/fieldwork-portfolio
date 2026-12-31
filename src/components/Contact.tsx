@@ -31,10 +31,10 @@ export function Contact() {
             <LeafMark className="section-kicker__mark" />
             Contact
           </p>
-          <h2 className="contact__title">Have a problem worth tending?</h2>
+          <h2 className="contact__title">Have something real worth building?</h2>
           <p className="contact__lede">
             I&apos;m open to full-time roles and freelance work. If you have a product, a platform or a
-            stubborn problem that needs calm hands, send a note.
+            stubborn problem that needs calm hands, send a note. I read everything myself.
           </p>
 
           <div className="contact__email-row">
@@ -107,13 +107,14 @@ export function Contact() {
               </span>
             </a>
             <p>
-              Full-stack software engineer in Yangon, building calm, reliable products for complicated work.
+              Full-stack software engineer in Yangon, building for real people — from a gift for someone I
+              love to software that businesses run on.
             </p>
           </div>
 
           <nav className="site-footer__col" aria-label="Footer sections">
             <p className="site-footer__label">Explore</p>
-            {navItems.slice(0, 5).map((item) => (
+            {navItems.map((item) => (
               <a key={item.href} href={item.href}>
                 {item.label}
               </a>

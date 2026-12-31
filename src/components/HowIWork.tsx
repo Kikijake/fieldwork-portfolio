@@ -1,6 +1,22 @@
-import { processSteps } from "@/content/approach";
-import { ProcessDaylight } from "@/components/ProcessDaylight";
 import { LeafMark } from "@/components/ui/Icons";
+
+const principles = [
+  {
+    title: "Make it make sense.",
+    body:
+      "I start with the real business and the people using it, not the first ticket. I ask questions early and write down what we're actually solving.",
+  },
+  {
+    title: "Make it hold.",
+    body:
+      "I care about what happens when the network drops, the queue backs up or the data is messy. Reliability is designed in, tested, and watched in production.",
+  },
+  {
+    title: "Leave the field clearer.",
+    body:
+      "I write the spec, the tests and the handover notes. The next person — a teammate or future me — should be able to move faster because the work is legible.",
+  },
+];
 
 export function HowIWork() {
   return (
@@ -13,31 +29,23 @@ export function HowIWork() {
               <LeafMark className="section-kicker__mark" />
               How I Work
             </p>
-            <h2 className="section-title approach__title">A good day in the field.</h2>
+            <h2 className="section-title approach__title">A simple way of working.</h2>
           </div>
           <p className="approach__intro" data-reveal>
-            From the first conversation to the last deploy, I follow the same five-step loop. It keeps
-            the work honest — and makes the fast parts safe.
+            Three habits that keep the work honest — from the first conversation to the day it goes live.
           </p>
         </header>
 
-        <div className="approach__layout">
-          <aside className="approach__visual">
-            <ProcessDaylight />
-          </aside>
-
-          <ol className="process-steps">
-            {processSteps.map((step) => (
-              <li key={step.number} className="process-step" data-process-step data-reveal data-reveal-y="22">
-                <div className="process-step__top">
-                  <span className="process-step__number">{step.number}</span>
-                  <span className="process-step__detail">{step.detail}</span>
-                </div>
-                <h3>{step.title}</h3>
-                <p>{step.body}</p>
-              </li>
-            ))}
-          </ol>
+        <div className="about__principles approach__principles">
+          {principles.map((principle) => (
+            <article key={principle.title} className="principle" data-reveal>
+              <span className="principle__mark" aria-hidden="true">
+                <LeafMark />
+              </span>
+              <h3>{principle.title}</h3>
+              <p>{principle.body}</p>
+            </article>
+          ))}
         </div>
 
         <aside className="approach__callout" data-reveal>

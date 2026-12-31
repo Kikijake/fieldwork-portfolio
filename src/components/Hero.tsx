@@ -61,26 +61,23 @@ export function Hero() {
             <span>Ye Htet San — full-stack software engineer in Yangon</span>
           </p>
 
-          <h1 className="hero__title" aria-label="Calm software for complicated work.">
+          <h1 className="hero__title" aria-label="I build for real people.">
             <span className="hero__line" aria-hidden="true">
-              <span data-hero-line>Calm software</span>
+              <span data-hero-line>I build for</span>
             </span>
             <span className="hero__line" aria-hidden="true">
-              <span data-hero-line>for complicated</span>
-            </span>
-            <span className="hero__line" aria-hidden="true">
-              <span data-hero-line>work.</span>
+              <span data-hero-line>real people.</span>
             </span>
           </h1>
 
           <p className="hero__lede" data-hero-fade>
-            I build reliable full-stack products — from real-time commerce platforms to a live digital
-            storefront of my own.
+            From a Valentine&apos;s gift for someone I love to software that businesses run on — calm,
+            reliable products made for the people who actually use them.
           </p>
 
           <div className="hero__actions" data-hero-fade>
-            <a className="button button--primary" href="#work">
-              Explore selected work
+            <a className="button button--primary" href="#projects">
+              See the projects
               <ArrowDown width={18} height={18} />
             </a>
             <a className="text-link" href={site.cv} download>
@@ -101,8 +98,8 @@ export function Hero() {
         </aside>
       </div>
 
-      <a className="hero__scroll" href="#about" data-hero-fade>
-        <span>Scroll into the field</span>
+      <a className="hero__scroll" href="#projects" data-hero-fade>
+        <span>Scroll to the projects</span>
         <span className="hero__scroll-line" aria-hidden="true" />
       </a>
     </section>
