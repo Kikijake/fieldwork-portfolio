@@ -131,7 +131,8 @@ export const projectCards: ProjectCard[] = [
     kind: "Personal project",
     tone: "green",
     image: "/media/projects/easy-card.webp",
-    imageAlt: "Easy Card welcome screen with Create New and Continue buttons on a pink background",
+    imageAlt:
+      "Easy Card editor with a finished sticker card on the canvas and backgrounds and stickers panels on the right",
     sentence:
       "A little browser tool I built for making card designs: set the proportions, pick a background colour or upload an image, add stickers and download the result.",
     tags: ["React", "html-to-image", "Bootstrap", "SCSS"],

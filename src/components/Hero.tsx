@@ -56,10 +56,14 @@ export function Hero() {
       <div className="hero__grain" aria-hidden="true" />
       <div ref={contentRef} className="hero__content shell">
         <div className="hero__copy">
-          <p className="hero__intro" data-hero-intro>
-            <LeafMark className="hero__intro-mark" />
-            <span>Ye Htet San — full-stack software engineer in Yangon</span>
-          </p>
+          <div className="hero__identity" data-hero-intro>
+            <p className="hero__intro">
+              <LeafMark className="hero__intro-mark" aria-hidden="true" />
+              <span className="hero__name">Ye Htet San</span>
+              <span className="hero__alias">also known as Kikijake</span>
+            </p>
+            <p className="hero__role">Full-Stack Software Engineer</p>
+          </div>
 
           <h1 className="hero__title" aria-label="I build for real people.">
             <span className="hero__line" aria-hidden="true">

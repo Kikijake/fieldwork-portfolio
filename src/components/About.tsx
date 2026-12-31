@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { PaperTear } from "@/components/illustration/PaperTear";
+import { workHistory } from "@/content/site";
 import { LeafMark } from "@/components/ui/Icons";
 
 const facts = [
@@ -78,6 +79,19 @@ export function About() {
           </div>
           <p className="about__portrait-note">Full-stack engineer, field notes in hand.</p>
         </figure>
+      </div>
+
+      <div className="shell about__work" data-reveal>
+        <p className="about__work-label">Where I&apos;ve worked</p>
+        <ul className="about__work-list">
+          {workHistory.map((item) => (
+            <li key={item.company} className="about__work-row">
+              <span className="about__work-company">{item.company}</span>
+              <span className="about__work-role">{item.role}</span>
+              <span className="about__work-dates">{item.dates}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
