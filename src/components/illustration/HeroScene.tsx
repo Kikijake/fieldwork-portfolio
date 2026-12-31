@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { useAtmosphere } from "@/components/AtmosphereProvider";
 import { FieldScene } from "./FieldScene";
-import { COOL_DAY_LEAF_COLORS, COOL_NIGHT_LEAF_COLORS, LeafDrift } from "./LeafDrift";
+import { LeafDrift, leafColorsFor, leafCountFor } from "./LeafDrift";
 
 type Mover = {
   depth: number;
@@ -211,12 +211,12 @@ export function HeroScene() {
     <div ref={rootRef} className="hero-scene" aria-hidden="true">
       <FieldScene key={`${season}-${time}`} uid="hero" season={season} time={time} />
       <LeafDrift
-        key={`hero-leaves-${time}`}
+        key={`hero-leaves-${season}-${time}`}
         className="hero-leaves"
-        count={night ? 14 : 18}
-        colors={night ? COOL_NIGHT_LEAF_COLORS : COOL_DAY_LEAF_COLORS}
+        count={leafCountFor(season, time, 18)}
+        colors={leafColorsFor(season, time)}
         opacity={night ? 0.72 : 0.9}
-        speed={1}
+        speed={season === "rainy" ? 1.35 : 1}
       />
     </div>
   );

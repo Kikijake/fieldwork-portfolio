@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { useAtmosphere } from "@/components/AtmosphereProvider";
 import { FieldScene } from "./FieldScene";
-import { COOL_DAY_LEAF_COLORS, COOL_NIGHT_LEAF_COLORS, LeafDrift } from "./LeafDrift";
+import { LeafDrift, leafColorsFor, leafCountFor } from "./LeafDrift";
 
 export function ContactScene() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -155,11 +155,11 @@ export function ContactScene() {
     <div ref={rootRef} className="contact-scene" aria-hidden="true">
       <FieldScene key={`${season}-${time}`} uid="contact" season={season} time={time} />
       <LeafDrift
-        key={`contact-leaves-${time}`}
+        key={`contact-leaves-${season}-${time}`}
         className="contact-leaves"
-        count={night ? 10 : 14}
-        colors={night ? COOL_NIGHT_LEAF_COLORS : COOL_DAY_LEAF_COLORS}
-        speed={0.72}
+        count={leafCountFor(season, time, 14)}
+        colors={leafColorsFor(season, time)}
+        speed={season === "rainy" ? 0.95 : 0.72}
         opacity={night ? 0.66 : 0.86}
         seed={73}
       />

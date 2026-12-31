@@ -35,7 +35,7 @@ function AtmosphereControls({ idPrefix }: { idPrefix: string }) {
                 title={
                   available
                     ? `${SEASON_LABELS[option]} · ${SEASON_RANGES[option]}`
-                    : `${SEASON_LABELS[option]} · ${SEASON_RANGES[option]} — arriving after the Cool review`
+                    : `${SEASON_LABELS[option]} · ${SEASON_RANGES[option]} — coming soon`
                 }
                 onClick={() => {
                   if (available) setManual(option, time);

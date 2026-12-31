@@ -26,8 +26,8 @@ export type AppliedAtmosphere = {
 
 export const SEASONS: readonly Season[] = ["cool", "hot", "rainy"];
 export const SCENE_TIMES: readonly SceneTime[] = ["day", "night"];
-/** Hot and Rainy join this list once their scenes are built. */
-export const AVAILABLE_SEASONS: readonly Season[] = ["cool"];
+/** Every season scene is built; kept as a guard for saved choices and the prepaint script. */
+export const AVAILABLE_SEASONS: readonly Season[] = ["cool", "hot", "rainy"];
 
 export const SEASON_LABELS: Record<Season, string> = {
   cool: "Cool",

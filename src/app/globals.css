@@ -749,7 +749,9 @@ button {
   height: 100%;
 }
 
-.scene-mobile {
+.scene-mobile,
+.scene-pagoda-mid,
+.scene-landmark-mid {
   display: none;
 }
 
@@ -2927,6 +2929,40 @@ html[data-season="cool"][data-time="night"] {
     radial-gradient(70% 55% at 82% 14%, rgba(196, 218, 255, 0.2), transparent 62%);
 }
 
+html[data-season="hot"][data-time="day"] {
+  --scene-base: #e8a96b;
+  --hero-wash: linear-gradient(180deg, rgba(252, 235, 203, 0.56) 0%, rgba(252, 235, 203, 0) 40%),
+    radial-gradient(70% 55% at 82% 14%, rgba(255, 232, 180, 0.42), transparent 62%);
+  --paper: #fbf3e1;
+  --cloud: #fdf4e4;
+  --approach-a: #efe6cf;
+  --approach-b: #e9dcc0;
+  --approach-c: #efe6cf;
+}
+
+html[data-season="hot"][data-time="night"] {
+  --scene-base: #5b3a4a;
+  --hero-wash: linear-gradient(180deg, rgba(10, 12, 30, 0.66) 0%, rgba(18, 18, 43, 0.34) 34%, rgba(18, 18, 43, 0) 54%),
+    radial-gradient(70% 55% at 82% 14%, rgba(245, 201, 130, 0.22), transparent 62%);
+}
+
+html[data-season="rainy"][data-time="day"] {
+  --scene-base: #96adb9;
+  --hero-wash: linear-gradient(180deg, rgba(216, 228, 229, 0.52) 0%, rgba(199, 212, 214, 0) 42%),
+    radial-gradient(70% 55% at 82% 14%, rgba(238, 244, 240, 0.28), transparent 62%);
+  --paper: #f1f1e9;
+  --cloud: #f5f4ed;
+  --approach-a: #e1e8e1;
+  --approach-b: #d7e1da;
+  --approach-c: #e1e8e1;
+}
+
+html[data-season="rainy"][data-time="night"] {
+  --scene-base: #142b36;
+  --hero-wash: linear-gradient(180deg, rgba(5, 14, 20, 0.68) 0%, rgba(10, 23, 32, 0.34) 36%, rgba(10, 23, 32, 0) 54%),
+    radial-gradient(70% 55% at 82% 14%, rgba(175, 197, 210, 0.2), transparent 62%);
+}
+
 html[data-time="night"] {
   --paper: #10231f;
   --cloud: #183230;
@@ -3469,6 +3505,74 @@ html[data-time="night"] .atmo-auto[aria-pressed="true"] {
   will-change: transform;
 }
 
+.scene-rainfield {
+  pointer-events: none;
+}
+
+.scene-rain__fall {
+  animation: rain-fall 0.9s linear infinite;
+  will-change: transform;
+}
+
+.scene-rain--far .scene-rain__fall {
+  animation-duration: 1.15s;
+}
+
+.scene-rain--near .scene-rain__fall {
+  animation-duration: 0.78s;
+}
+
+@keyframes rain-fall {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(1000px);
+  }
+}
+
+.scene-firefly {
+  animation: firefly-drift var(--firefly-duration, 10s) ease-in-out var(--firefly-delay, 0s) infinite alternate;
+  will-change: transform, opacity;
+}
+
+@keyframes firefly-drift {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0.35;
+  }
+  35% {
+    transform: translate(calc(var(--firefly-x, 12px) * 0.6), calc(var(--firefly-y, -8px) * 0.6));
+    opacity: 1;
+  }
+  70% {
+    transform: translate(var(--firefly-x, 12px), var(--firefly-y, -8px));
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate(calc(var(--firefly-x, 12px) * -0.35), calc(var(--firefly-y, -8px) * 1.2));
+    opacity: 0.9;
+  }
+}
+
+.scene-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ripple-out var(--ripple-duration, 3.2s) ease-out var(--ripple-delay, 0s) infinite;
+  opacity: 0;
+}
+
+@keyframes ripple-out {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
 .scene-flowers--night {
   opacity: 0.66;
   filter: saturate(0.72) brightness(0.86);
@@ -3476,8 +3580,14 @@ html[data-time="night"] .atmo-auto[aria-pressed="true"] {
 
 .hero-scene[data-in-view="false"] .scene-star,
 .hero-scene[data-in-view="false"] .scene-mist,
+.hero-scene[data-in-view="false"] .scene-rain__fall,
+.hero-scene[data-in-view="false"] .scene-firefly,
+.hero-scene[data-in-view="false"] .scene-ripple,
 .contact-scene[data-in-view="false"] .scene-star,
-.contact-scene[data-in-view="false"] .scene-mist {
+.contact-scene[data-in-view="false"] .scene-mist,
+.contact-scene[data-in-view="false"] .scene-rain__fall,
+.contact-scene[data-in-view="false"] .scene-firefly,
+.contact-scene[data-in-view="false"] .scene-ripple {
   animation-play-state: paused;
 }
 
@@ -3630,12 +3740,26 @@ html[data-time="night"] .atmo-auto[aria-pressed="true"] {
   }
 }
 
+@media (min-width: 761px) and (max-width: 1180px) {
+  .scene-pagoda-wide,
+  .scene-landmark-wide {
+    display: none;
+  }
+
+  .scene-pagoda-mid,
+  .scene-landmark-mid {
+    display: inline;
+  }
+}
+
 @media (max-width: 760px) {
   :root {
     --header-h: 66px;
   }
 
-  .scene-desktop {
+  .scene-desktop,
+  .scene-pagoda-wide,
+  .scene-landmark-wide {
     display: none;
   }
 
@@ -4008,7 +4132,10 @@ html[data-time="night"] .atmo-auto[aria-pressed="true"] {
 
   .scene-star,
   .scene-mist,
-  .scene-arrive {
+  .scene-arrive,
+  .scene-rain__fall,
+  .scene-firefly,
+  .scene-ripple {
     animation: none;
   }
 

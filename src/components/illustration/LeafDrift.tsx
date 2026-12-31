@@ -1,10 +1,29 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import type { Season, SceneTime } from "@/lib/atmosphere";
 
 export const DAY_LEAF_COLORS = ["#E9B44C", "#C9684A", "#A8C66C", "#4F8A5B", "#245C43", "#F0D9A0"];
 export const COOL_DAY_LEAF_COLORS = ["#E3C273", "#C98B5E", "#9FBE86", "#5E9173", "#3A6A5B", "#EFE3C2"];
 export const COOL_NIGHT_LEAF_COLORS = ["#B59A63", "#8E6C56", "#6F8A72", "#476558", "#2C443F", "#B9B49E"];
+export const HOT_DAY_LEAF_COLORS = ["#F26B3A", "#E0432C", "#FFA756", "#E9B44C", "#B85A36", "#F6D3A0"];
+export const HOT_NIGHT_LEAF_COLORS = ["#C05A3A", "#9C3B2C", "#DB7B48", "#B58A47", "#8A4631", "#D8C7A0"];
+export const RAINY_DAY_LEAF_COLORS = ["#3D765C", "#5E9773", "#6C9C7E", "#8AB98C", "#B7DABD", "#4A7D65"];
+export const RAINY_NIGHT_LEAF_COLORS = ["#255046", "#386A59", "#6E9A86", "#1B3A37", "#3E606E", "#8FA9A0"];
+
+export function leafColorsFor(season: Season, time: SceneTime): readonly string[] {
+  if (season === "hot") return time === "night" ? HOT_NIGHT_LEAF_COLORS : HOT_DAY_LEAF_COLORS;
+  if (season === "rainy") return time === "night" ? RAINY_NIGHT_LEAF_COLORS : RAINY_DAY_LEAF_COLORS;
+  return time === "night" ? COOL_NIGHT_LEAF_COLORS : COOL_DAY_LEAF_COLORS;
+}
+
+/** Fewer drifting petals in rain; hot season keeps a lively drift of padauk blossom. */
+export function leafCountFor(season: Season, time: SceneTime, base = 18): number {
+  const nightFactor = time === "night" ? 0.78 : 1;
+  if (season === "rainy") return Math.round(base * 0.45 * nightFactor);
+  if (season === "hot") return Math.round(base * 1.05 * nightFactor);
+  return Math.round(base * nightFactor);
+}
 
 type LeafDriftProps = {
   className?: string;
