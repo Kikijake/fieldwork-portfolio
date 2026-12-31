@@ -2003,7 +2003,7 @@ function UBeinBridge({
   const posts = Array.from({ length: postCount + 1 }, (_, index) => {
     const t = index / postCount;
     return { x: t * width, y: deckY(t), t };
-  });
+  }).filter((post) => post.t > 0.06 && post.t < 0.94);
   const railPosts = Array.from({ length: Math.floor(width / 64) + 1 }, (_, index) => {
     const t = index / Math.floor(width / 64);
     return { x: t * width, y: deckY(t) };
@@ -2016,6 +2016,11 @@ function UBeinBridge({
         lampPoints.map((point, index) => (
           <circle key={`glow-${index}`} cx={point.x} cy={point.y - 12} r={34} fill={`url(#${uid}-lamp-glow)`} opacity={0.72} />
         ))}
+      {/* landings anchoring the span on both banks */}
+      <g fill={c.woodDark} opacity={0.96}>
+        <rect x={-18} y={endY} width={30} height={15} rx={4} />
+        <rect x={width - 12} y={endY} width={30} height={15} rx={4} />
+      </g>
       {/* tall teak posts down into the water */}
       <g stroke={c.woodDark} strokeLinecap="round">
         {posts.map((post, index) => (
@@ -2054,41 +2059,68 @@ function UBeinBridge({
   );
 }
 
-/** Rainy-season pond with reflection streaks and lotus pads. */
-function RainPond({ p, lit }: { p: ScenePalette; lit: boolean }) {
+const RAINY_LAKE_DESKTOP =
+  "M436 822 C462 788 560 756 706 742 C850 728 1050 728 1166 742 C1252 752 1310 774 1332 806 C1348 832 1318 854 1240 866 C1120 884 940 886 800 880 C666 874 532 862 470 846 C438 838 424 834 436 822 Z";
+const RAINY_LAKE_MOBILE =
+  "M604 826 C628 800 694 786 782 786 C868 786 930 800 952 826 C956 844 918 858 826 862 C738 866 656 858 618 842 C604 836 598 834 604 826 Z";
+
+/** Rainy-season lake with a defined shoreline, reflections and lotus pads. */
+function RainPond({ p, lit, mobile = false, fill }: { p: ScenePalette; lit: boolean; mobile?: boolean; fill: string }) {
+  const d = mobile ? RAINY_LAKE_MOBILE : RAINY_LAKE_DESKTOP;
   return (
     <g>
-      <path
-        d="M272 742 C376 718 520 710 682 717 C824 723 964 715 1104 720 C1228 725 1340 735 1426 750 C1398 766 1320 776 1202 783 C1078 791 958 794 830 790 C688 785 542 781 418 769 C348 762 300 753 272 742 Z"
-        fill={p.water}
-        opacity={0.9}
-      />
-      <path
-        d="M272 742 C376 718 520 710 682 717 C824 723 964 715 1104 720 C1228 725 1340 735 1426 750 C1340 742 1228 735 1104 731 C964 726 824 733 682 727 C520 720 376 728 272 742 Z"
-        fill={p.waterDeep}
-        opacity={0.45}
-      />
-      <g fill="none" stroke={p.waterLight} strokeLinecap="round">
-        <path d="M420 746 C520 738 640 740 760 746" strokeWidth={3} opacity={0.42} />
-        <path d="M860 748 C980 740 1100 742 1210 752" strokeWidth={3} opacity={0.42} />
-        <path d="M560 762 C680 756 780 758 890 764" strokeWidth={2.6} opacity={0.34} />
-        <path d="M980 770 C1080 764 1176 766 1270 772" strokeWidth={2.6} opacity={0.34} />
-        <path d="M640 778 C724 774 806 774 880 778" strokeWidth={2.2} opacity={0.3} />
-      </g>
-      {/* lotus pads and a bud */}
-      <ellipse cx={612} cy={766} rx={20} ry={6} fill={p.grass[3]} opacity={0.8} />
-      <path d="M612 766 L628 762" stroke={p.grass[4]} strokeWidth={1.6} opacity={0.5} />
-      <ellipse cx={652} cy={774} rx={13} ry={4} fill={p.grass[2]} opacity={0.8} />
-      <ellipse cx={1054} cy={772} rx={17} ry={5} fill={p.grass[3]} opacity={0.78} />
-      <g transform="translate(632 760)">
-        <path d="M0 0 C-7 -8 -4 -18 0 -22 C4 -18 7 -8 0 0 Z" fill={p.umbrella[4]} opacity={0.9} />
-        <path d="M0 0 C-2 -10 0 -18 0 -22 C2 -18 3 -8 0 0 Z" fill={p.umbrella[0]} opacity={0.7} />
-      </g>
-      {lit && (
-        <g>
-          <ellipse cx={1056} cy={780} rx={40} ry={9} fill={p.lampGlow} opacity={0.16} />
-          <ellipse cx={840} cy={772} rx={38} ry={8} fill={p.lampGlow} opacity={0.12} />
-        </g>
+      <path d={d} transform={mobile ? "translate(0 4)" : "translate(0 6)"} fill={p.fieldShadow} opacity={0.34} />
+      <path d={d} fill={fill} stroke={p.grass[1]} strokeWidth={mobile ? 3.2 : 5} strokeLinejoin="round" />
+      {mobile ? (
+        <>
+          <path d="M604 825 C628 799 694 785 782 785 C868 785 930 799 952 825" fill="none" stroke={p.waterLight} strokeWidth={2.2} strokeLinecap="round" opacity={0.55} />
+          <path d="M620 830 C664 808 724 800 796 800 C864 800 916 810 940 828 C900 814 850 808 790 808 C728 808 668 816 620 830 Z" fill={p.waterDeep} opacity={0.2} />
+          <g fill="none" stroke={p.waterLight} strokeLinecap="round">
+            <path d="M646 842 C698 836 752 836 804 840" strokeWidth={2} opacity={0.34} />
+            <path d="M830 850 C872 846 910 846 934 850" strokeWidth={1.8} opacity={0.3} />
+            <path d="M688 854 C724 852 758 852 790 854" strokeWidth={1.6} opacity={0.24} />
+          </g>
+          <ellipse cx={666} cy={848} rx={11} ry={3.4} fill={p.grass[3]} opacity={0.82} />
+          <ellipse cx={684} cy={853} rx={7} ry={2.4} fill={p.grass[2]} opacity={0.8} />
+          <ellipse cx={886} cy={844} rx={10} ry={3.2} fill={p.grass[3]} opacity={0.8} />
+          <g transform="translate(660 844)">
+            <path d="M0 0 C-4 -5 -2.5 -11 0 -14 C2.5 -11 4 -5 0 0 Z" fill={p.umbrella[4]} opacity={0.9} />
+            <path d="M0 0 C-1.4 -6 0 -11 0 -14 C1.4 -11 2 -5 0 0 Z" fill={p.umbrella[0]} opacity={0.7} />
+          </g>
+          {lit && (
+            <g>
+              <ellipse cx={760} cy={848} rx={24} ry={5} fill={p.lampGlow} opacity={0.16} />
+              <ellipse cx={886} cy={846} rx={20} ry={4} fill={p.lampGlow} opacity={0.12} />
+            </g>
+          )}
+        </>
+      ) : (
+        <>
+          <path d="M436 821 C462 787 560 755 706 741 C850 727 1050 727 1166 741 C1252 751 1310 773 1332 805" fill="none" stroke={p.waterLight} strokeWidth={2.8} strokeLinecap="round" opacity={0.55} />
+          <path d="M476 824 C532 786 622 762 740 752 C880 740 1048 740 1158 752 C1238 762 1294 782 1314 806 C1258 786 1146 772 1004 770 C858 768 676 780 566 810 C528 820 498 826 476 824 Z" fill={p.waterDeep} opacity={0.22} />
+          <g fill="none" stroke={p.waterLight} strokeLinecap="round">
+            <path d="M548 844 C640 836 732 836 824 842" strokeWidth={2.8} opacity={0.32} />
+            <path d="M1040 846 C1116 840 1188 842 1250 850" strokeWidth={2.6} opacity={0.3} />
+            <path d="M592 862 C688 856 780 856 862 862" strokeWidth={2.2} opacity={0.24} />
+            <path d="M1000 870 C1092 864 1180 866 1246 872" strokeWidth={2.2} opacity={0.22} />
+            <path d="M1148 832 C1196 828 1240 830 1278 836" strokeWidth={2} opacity={0.22} />
+          </g>
+          <ellipse cx={566} cy={852} rx={18} ry={5.2} fill={p.grass[3]} opacity={0.82} />
+          <path d="M566 852 L582 848" stroke={p.grass[4]} strokeWidth={1.6} opacity={0.5} />
+          <ellipse cx={598} cy={860} rx={11} ry={3.4} fill={p.grass[2]} opacity={0.8} />
+          <ellipse cx={1226} cy={846} rx={15} ry={4.6} fill={p.grass[3]} opacity={0.8} />
+          <ellipse cx={1254} cy={852} rx={9} ry={3} fill={p.grass[2]} opacity={0.78} />
+          <g transform="translate(586 845)">
+            <path d="M0 0 C-6 -7 -3.5 -15 0 -19 C3.5 -15 6 -7 0 0 Z" fill={p.umbrella[4]} opacity={0.9} />
+            <path d="M0 0 C-1.8 -8 0 -15 0 -19 C1.8 -15 4 -7 0 0 Z" fill={p.umbrella[0]} opacity={0.7} />
+          </g>
+          {lit && (
+            <g>
+              <ellipse cx={770} cy={850} rx={42} ry={8} fill={p.lampGlow} opacity={0.14} />
+              <ellipse cx={1124} cy={854} rx={38} ry={7} fill={p.lampGlow} opacity={0.12} />
+            </g>
+          )}
+        </>
       )}
     </g>
   );
@@ -2149,6 +2181,52 @@ function RainSheet({ uid, drops, color, layer }: { uid: string; drops: RainDrop[
         {renderLines(-1000)}
         {renderLines(0)}
       </g>
+    </g>
+  );
+}
+
+type SnowFlake = { x: number; y: number; r: number; alpha: number; drift: number; duration: number; delay: number };
+
+function makeSnowFlakes(seed: number, count: number, xMin: number, xMax: number, rMin: number, rMax: number, drift: number): SnowFlake[] {
+  const rng = makeRng(seed);
+  return Array.from({ length: count }, () => ({
+    x: +(xMin + rng() * (xMax - xMin)).toFixed(1),
+    y: +(rng() * 960 - 30).toFixed(1),
+    r: +(rMin + rng() * (rMax - rMin)).toFixed(2),
+    alpha: +(0.62 + rng() * 0.33).toFixed(2),
+    drift: +((rng() * 2 - 1) * drift).toFixed(1),
+    duration: +(9 + rng() * 6).toFixed(1),
+    delay: +(-(rng() * 15)).toFixed(1),
+  }));
+}
+
+const SNOW = {
+  desktopFar: makeSnowFlakes(521, 32, -20, 1620, 1.6, 3, 28),
+  desktopNear: makeSnowFlakes(522, 28, -20, 1620, 2.6, 5.4, 44),
+  mobileFar: makeSnowFlakes(523, 16, 560, 1040, 1.6, 2.8, 18),
+  mobileNear: makeSnowFlakes(524, 13, 560, 1040, 2.4, 4.6, 30),
+};
+
+function SnowSheet({ uid, flakes, color, layer }: { uid: string; flakes: SnowFlake[]; color: string; layer: "far" | "near" }) {
+  return (
+    <g className={`scene-snow scene-snow--${layer}`} fill={color}>
+      {flakes.map((flake, index) => (
+        <circle
+          key={`${uid}-snow-${layer}-${index}`}
+          className="scene-snow__flake"
+          cx={flake.x}
+          cy={flake.y}
+          r={flake.r}
+          style={
+            {
+              "--snow-alpha": flake.alpha,
+              "--snow-drift": `${flake.drift}px`,
+              "--snow-duration": `${flake.duration}s`,
+              "--snow-delay": `${flake.delay}s`,
+            } as CSSProperties
+          }
+        />
+      ))}
     </g>
   );
 }
@@ -2302,6 +2380,11 @@ export function FieldScene({
         <linearGradient id={id("path")} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={p.path[0]} />
           <stop offset="100%" stopColor={p.path[1]} />
+        </linearGradient>
+        <linearGradient id={id("lake")} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={p.water} />
+          <stop offset="58%" stopColor={p.water} />
+          <stop offset="100%" stopColor={p.waterDeep} />
         </linearGradient>
         <radialGradient id={id("balloon-glow")} cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor={p.balloonGlow} stopOpacity="0.72" />
@@ -2649,31 +2732,18 @@ export function FieldScene({
             <path d="M858 894 C878 880 904 874 936 868" />
           </g>
 
-          {/* Rainy-season pond, U Bein-style bridge and Inle fisherman */}
-          {isRainy && (
-            <>
-              <g className="scene-desktop">
-                <RainPond p={p} lit={isNight} />
-                <UBeinBridge uid={uid} x={936} y={726} width={310} arch={44} depth={58} p={p} lit={isNight} />
-                <InleFisherman uid={uid} x={1100} y={794} scale={0.58} p={p} lit={isNight} />
-              </g>
-              <g className="scene-mobile">
-                <g transform="translate(880 742)">
-                  <ellipse cx={62} cy={18} rx={78} ry={20} fill={p.water} opacity={0.86} />
-                  <ellipse cx={62} cy={18} rx={62} ry={13} fill="none" stroke={p.waterLight} strokeWidth={2.4} opacity={0.5} />
-                  <ellipse cx={40} cy={14} rx={30} ry={9} fill={p.waterDeep} opacity={0.3} />
-                  <ellipse cx={40} cy={8} rx={16} ry={4.4} fill={p.grass[3]} opacity={0.8} />
-                </g>
-                <g transform="translate(878 720) scale(0.58)">
-                  <UBeinBridge uid={uid} x={0} y={0} width={250} arch={34} depth={70} p={p} lit={isNight} />
-                </g>
-                <InleFisherman uid={uid} x={958} y={792} scale={0.44} p={p} lit={isNight} />
-              </g>
-            </>
-          )}
-
           {/* Midground trees rooted behind the foreground meadow */}
-          <Tree uid={`${uid}-mid-left`} x={592} y={822} scale={0.56} seed={31} palette={p.tree} sway={0.85} snow={isCool ? 0.9 : 0} blossoms={isHot ? 1 : 0} />
+          <Tree
+            uid={`${uid}-mid-left`}
+            x={isRainy ? 300 : 592}
+            y={822}
+            scale={isRainy ? 0.52 : 0.56}
+            seed={31}
+            palette={p.tree}
+            sway={0.85}
+            snow={isCool ? 0.9 : 0}
+            blossoms={isHot ? 1 : 0}
+          />
           <Tree
             uid={`${uid}-mid-right`}
             x={isRainy ? 1476 : 1122}
@@ -2722,17 +2792,8 @@ export function FieldScene({
             </>
           )}
 
-          {/* Bullock cart in cool/hot, Pathein umbrella walker in rainy */}
-          {isRainy ? (
-            <>
-              <g className="scene-desktop">
-                <UmbrellaWalker x={962} y={822} scale={0.84} p={p} />
-              </g>
-              <g className="scene-mobile">
-                <UmbrellaWalker x={902} y={862} scale={0.56} p={p} />
-              </g>
-            </>
-          ) : (
+          {/* Bullock cart in cool/hot; the rainy umbrella walker moves to the lake bank */}
+          {!isRainy && (
             <>
               <g className="scene-desktop">
                 <BullockCart x={978} y={794} scale={0.86} p={p} snow={isCool} />
@@ -2758,7 +2819,9 @@ export function FieldScene({
 
         <g data-scene-depth="0.78">
           <g className="scene-mobile">
-            <Tree uid={`${uid}-mobile-left-front`} x={632} y={910} scale={0.8} seed={59} palette={p.tree} sway={0.7} snow={isCool ? 0.95 : 0} blossoms={isHot ? 1 : 0} />
+            {!isRainy && (
+              <Tree uid={`${uid}-mobile-left-front`} x={632} y={910} scale={0.8} seed={59} palette={p.tree} sway={0.7} snow={isCool ? 0.95 : 0} blossoms={isHot ? 1 : 0} />
+            )}
             <g transform="translate(968 10) scale(0.94)">
               <LampPost uid={uid} p={p} snow={isCool} />
             </g>
@@ -2849,17 +2912,34 @@ export function FieldScene({
         </g>
       </g>
 
-      {/* Rainy-season puddles on the meadow */}
+      {/* Rainy-season lake, bank-to-bank U Bein-style bridge and Inle fisherman */}
+      {isRainy && (
+        <g data-scene-depth="0.52">
+          <g className="scene-desktop">
+            <RainPond p={p} lit={isNight} fill={url("lake")} />
+            <UBeinBridge uid={uid} x={420} y={798} width={930} arch={42} depth={68} p={p} lit={isNight} />
+            <InleFisherman uid={uid} x={935} y={855} scale={0.72} p={p} lit={isNight} />
+            <UmbrellaWalker x={338} y={872} scale={0.82} p={p} />
+          </g>
+          <g className="scene-mobile">
+            <RainPond p={p} lit={isNight} mobile fill={url("lake")} />
+            <UBeinBridge uid={uid} x={604} y={806} width={348} arch={18} depth={54} p={p} lit={isNight} />
+            <InleFisherman uid={uid} x={796} y={842} scale={0.47} p={p} lit={isNight} />
+            <UmbrellaWalker x={666} y={866} scale={0.4} p={p} />
+          </g>
+        </g>
+      )}
+
+      {/* Rainy-season puddles on the banks */}
       {isRainy && (
         <g data-scene-depth="0.5">
           <g className="scene-desktop">
-            <Puddle x={676} y={884} scale={1} p={p} />
-            <Puddle x={1252} y={880} scale={1.08} p={p} flip />
-            <Puddle x={470} y={916} scale={0.72} p={p} flip />
+            <Puddle x={318} y={892} scale={0.78} p={p} />
+            <Puddle x={1444} y={892} scale={0.72} p={p} flip />
           </g>
           <g className="scene-mobile">
-            <Puddle x={900} y={810} scale={0.62} p={p} />
-            <Puddle x={950} y={884} scale={0.7} p={p} flip />
+            <Puddle x={976} y={884} scale={0.5} p={p} flip />
+            <Puddle x={618} y={888} scale={0.42} p={p} />
           </g>
         </g>
       )}
@@ -2886,6 +2966,20 @@ export function FieldScene({
           <g className="scene-mobile">
             <RainSheet uid={uid} drops={RAIN.mobileFar} color={p.rain} layer="far" />
             <RainSheet uid={uid} drops={RAIN.mobileNear} color={p.rain} layer="near" />
+          </g>
+        </g>
+      )}
+
+      {/* Cool-season snowfall over the whole scene */}
+      {isCool && (
+        <g className="scene-snowfield">
+          <g className="scene-desktop">
+            <SnowSheet uid={uid} flakes={SNOW.desktopFar} color={isNight ? "#D8E4FF" : "#FFFFFF"} layer="far" />
+            <SnowSheet uid={uid} flakes={SNOW.desktopNear} color={isNight ? "#EDF3FF" : "#FFFFFF"} layer="near" />
+          </g>
+          <g className="scene-mobile">
+            <SnowSheet uid={uid} flakes={SNOW.mobileFar} color={isNight ? "#D8E4FF" : "#FFFFFF"} layer="far" />
+            <SnowSheet uid={uid} flakes={SNOW.mobileNear} color={isNight ? "#EDF3FF" : "#FFFFFF"} layer="near" />
           </g>
         </g>
       )}

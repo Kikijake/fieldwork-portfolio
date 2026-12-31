@@ -3834,6 +3834,43 @@ html[data-time="night"] .atmo-auto[aria-pressed="true"] {
   }
 }
 
+.scene-snowfield {
+  pointer-events: none;
+}
+
+.scene-snow__flake {
+  opacity: var(--snow-alpha, 0.8);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: snow-fall var(--snow-duration, 14s) linear var(--snow-delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+
+.scene-snow--far .scene-snow__flake {
+  opacity: calc(var(--snow-alpha, 0.8) * 0.86);
+}
+
+@keyframes snow-fall {
+  0% {
+    transform: translate(0, -40px);
+    opacity: 0;
+  }
+  8% {
+    opacity: var(--snow-alpha, 0.8);
+  }
+  50% {
+    transform: translate(var(--snow-drift, 20px), 460px);
+    opacity: var(--snow-alpha, 0.8);
+  }
+  92% {
+    opacity: var(--snow-alpha, 0.8);
+  }
+  100% {
+    transform: translate(0, 980px);
+    opacity: 0;
+  }
+}
+
 .scene-firefly {
   animation: firefly-drift var(--firefly-duration, 10s) ease-in-out var(--firefly-delay, 0s) infinite alternate;
   will-change: transform, opacity;
@@ -3884,11 +3921,13 @@ html[data-time="night"] .atmo-auto[aria-pressed="true"] {
 .hero-scene[data-in-view="false"] .scene-star,
 .hero-scene[data-in-view="false"] .scene-mist,
 .hero-scene[data-in-view="false"] .scene-rain__fall,
+.hero-scene[data-in-view="false"] .scene-snow__flake,
 .hero-scene[data-in-view="false"] .scene-firefly,
 .hero-scene[data-in-view="false"] .scene-ripple,
 .contact-scene[data-in-view="false"] .scene-star,
 .contact-scene[data-in-view="false"] .scene-mist,
 .contact-scene[data-in-view="false"] .scene-rain__fall,
+.contact-scene[data-in-view="false"] .scene-snow__flake,
 .contact-scene[data-in-view="false"] .scene-firefly,
 .contact-scene[data-in-view="false"] .scene-ripple {
   animation-play-state: paused;
@@ -4479,6 +4518,7 @@ html[data-time="night"] .atmo-auto[aria-pressed="true"] {
   .scene-mist,
   .scene-arrive,
   .scene-rain__fall,
+  .scene-snow__flake,
   .scene-firefly,
   .scene-ripple {
     animation: none;
