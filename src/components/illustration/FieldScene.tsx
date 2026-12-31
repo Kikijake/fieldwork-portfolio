@@ -1169,7 +1169,7 @@ const FLOWER_GROUPS = [
   { originX: 1360, originY: 944, items: FLOWERS.filter((flower) => flower.x > 1050) },
 ];
 
-function FlowerField() {
+function FlowerField({ rainy = false }: { rainy?: boolean }) {
   return (
     <g>
       {FLOWER_GROUPS.map((group) => (
@@ -1181,19 +1181,21 @@ function FlowerField() {
           data-origin-y={group.originY}
           data-sway-amount={1.1}
         >
-          {group.items.map((flower) => (
-            <Flower key={flower.seed} {...flower} />
-          ))}
+          {group.items
+            .filter((flower) => !rainy || flower.x < 800 || flower.x > 956)
+            .map((flower) => (
+              <Flower key={flower.seed} {...flower} />
+            ))}
         </g>
       ))}
     </g>
   );
 }
 
-function GrassField({ palette }: { palette: ScenePalette }) {
+function GrassField({ palette, rainy = false }: { palette: ScenePalette; rainy?: boolean }) {
   return (
     <g>
-      {GRASS_CLUMPS.map((clump) => (
+      {GRASS_CLUMPS.filter((clump) => !rainy || clump.x < 790 || clump.x > 960).map((clump) => (
         <GrassClump key={clump.seed} {...clump} palette={palette} />
       ))}
     </g>
@@ -1755,56 +1757,74 @@ function ToddyPalm({
   );
 }
 
-const SPLASH_DROPLETS = [
-  { x: -76, y: -30, r: 3.4 },
-  { x: -58, y: -62, r: 2.6 },
-  { x: -38, y: -92, r: 2.2 },
-  { x: -16, y: -112, r: 2.8 },
-  { x: 10, y: -118, r: 2.2 },
-  { x: 30, y: -98, r: 3 },
-  { x: 50, y: -70, r: 2.4 },
-  { x: 72, y: -38, r: 3.2 },
-  { x: -50, y: -96, r: 1.8 },
-  { x: 40, y: -108, r: 1.8 },
-  { x: -82, y: -46, r: 1.8 },
-  { x: 84, y: -52, r: 1.8 },
-];
-
-/** Silver Thingyan bowl with arcs of water and flying droplets. */
-function ThingyanSplash({ x, y, scale, p, night = false }: { x: number; y: number; scale: number; p: ScenePalette; night?: boolean }) {
-  const silver = night ? "#9FB2B8" : "#D6E1E3";
-  const silverLight = night ? "#D6E4E8" : "#F5FAFA";
-  const silverDark = night ? "#64777E" : "#93A8AE";
+/** A child tipping a bucket into a puddle: Thingyan water play in a quiet field. */
+function ThingyanPlay({ x, y, scale, p }: { x: number; y: number; scale: number; p: ScenePalette }) {
+  const shirt = p.umbrella[2];
+  const shirtLight = p.umbrella[7];
+  const longyi = p.umbrella[1];
+  const longyiShade = p.umbrella[3];
+  const bucket = p.umbrella[0];
+  const bucketLight = p.umbrella[6];
+  const water = p.water;
+  const waterLight = p.waterLight;
+  const skin = p.cart.skin;
+  const hair = p.tree.trunk;
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
-      <ellipse cx={0} cy={4} rx={64} ry={10} fill={p.fieldShadow} opacity={0.28} />
-      <path d="M-64 2 C-44 -7 -14 -9 8 -6 C30 -7 52 -2 66 4 C44 10 14 12 -10 11 C-36 12 -54 8 -64 2 Z" fill={p.water} opacity={0.5} />
-      <path d="M-48 2 C-30 -3 -10 -4 6 -2 C22 -3 38 0 48 3" fill="none" stroke={p.waterLight} strokeWidth={2} strokeLinecap="round" opacity={0.65} />
-      {/* pedestal and silver bowl */}
-      <rect x={-18} y={-3} width={36} height={6} rx={3} fill={silverDark} />
-      <path d="M-6 -12 L-4 -3 H4 L6 -12 Z" fill={silverDark} />
-      <path d="M-38 -58 C-36 -34 -22 -14 0 -12 C22 -14 36 -34 38 -58 Z" fill={silver} />
-      <path d="M8 -54 C18 -46 26 -30 22 -18 C15 -15 8 -13 0 -12 C10 -22 12 -40 8 -54 Z" fill={silverLight} opacity={0.55} />
-      <ellipse cx={0} cy={-58} rx={38} ry={7} fill={silverLight} />
-      <ellipse cx={0} cy={-58.5} rx={29} ry={4.6} fill={p.water} />
-      <path d="M-37 -50 C-15 -43 15 -43 37 -50" fill="none" stroke={p.pagoda.gold} strokeWidth={2.4} strokeLinecap="round" opacity={0.75} />
-      {/* water arcs */}
+      <ellipse cx={24} cy={4} rx={76} ry={11} fill={p.fieldShadow} opacity={0.28} />
+      {/* puddle and its first ripples */}
+      <path d="M30 1 C46 -8 72 -9 91 -4 C103 0 104 5 94 9 C76 15 50 14 36 9 C28 6 25 4 30 1 Z" fill={water} opacity={0.78} />
+      <path d="M42 1 C58 -4 78 -4 92 0" fill="none" stroke={waterLight} strokeWidth={2.4} strokeLinecap="round" opacity={0.78} />
+      <path d="M67 7 C78 6 87 5 95 3" fill="none" stroke={waterLight} strokeWidth={1.6} strokeLinecap="round" opacity={0.5} />
+      {/* legs and feet */}
+      <path d="M-6 -24 L-8 -4 L0 -3 L3 -24 Z" fill={skin} />
+      <path d="M9 -24 L14 -5 L22 -4 L18 -25 Z" fill={skin} />
+      <ellipse cx={-5} cy={-1.5} rx={9} ry={3.4} fill={p.cart.woodDark} />
+      <ellipse cx={17} cy={-2.5} rx={9.5} ry={3.4} fill={p.cart.woodDark} />
+      {/* longyi */}
+      <path d="M-14 -55 L14 -55 L20 -23 L-12 -20 Z" fill={longyi} />
+      <path d="M6 -54 L10 -22" fill="none" stroke={longyiShade} strokeWidth={2} opacity={0.38} />
+      <path d="M-11 -30 L17 -32" fill="none" stroke={bucketLight} strokeWidth={3} opacity={0.75} />
+      <g fill={bucketLight} opacity={0.8}>
+        <circle cx={-4} cy={-43} r={1.8} />
+        <circle cx={4} cy={-37} r={1.5} />
+      </g>
+      {/* shirt */}
+      <path d="M-12 -83 C-15 -72 -15 -62 -14 -52 L15 -52 C16 -64 13 -75 9 -83 Z" fill={shirt} />
+      <path d="M3 -82 C5 -72 5 -62 4 -53" fill="none" stroke={shirtLight} strokeWidth={2} opacity={0.5} />
+      {/* neck, head and hair */}
+      <rect x={-4} y={-91} width={8} height={10} fill={skin} />
+      <circle cx={1} cy={-101} r={12.5} fill={skin} />
+      <path d="M-12 -102 C-14 -116 4 -119 13 -107 C8 -111 -1 -112 -12 -102 Z" fill={hair} />
+      <circle cx={-11} cy={-116} r={5} fill={hair} />
+      <circle cx={11} cy={-99} r={1.15} fill={p.cart.woodDark} />
+      <path d="M7 -95 Q10 -93 13 -95" fill="none" stroke={p.cart.woodDark} strokeWidth={1.2} strokeLinecap="round" />
+      {/* shirt arm reaching for the bucket */}
+      <path d="M8 -76 Q20 -69 26 -61" fill="none" stroke={shirt} strokeWidth={8} strokeLinecap="round" />
+      {/* red bucket, tipped toward the puddle */}
+      <g transform="translate(26 -55) rotate(58)">
+        <path d="M-13 -15 L13 -15 L10 14 L-10 14 Z" fill={bucket} />
+        <path d="M5 -15 L4 14 L10 14 L13 -15 Z" fill={bucketLight} opacity={0.5} />
+        <ellipse cx={0} cy={-15} rx={13} ry={4.6} fill={bucketLight} />
+        <ellipse cx={0} cy={-14.5} rx={9.8} ry={3.2} fill={p.waterDeep} opacity={0.85} />
+        <path d="M-13 -13 C-22 -30 -10 -37 0 -35 C8 -33 12 -26 12 -20" fill="none" stroke={p.cart.woodDark} strokeWidth={2.4} strokeLinecap="round" />
+      </g>
+      <circle cx={26} cy={-60} r={4.2} fill={skin} />
+      {/* one clear arc of water, then droplets into the puddle */}
       <g fill="none" strokeLinecap="round">
-        <path d="M-2 -60 Q-40 -100 -62 -44" stroke={p.water} strokeWidth={4.2} />
-        <path d="M-1 -60 Q-24 -122 -42 -74" stroke={p.waterLight} strokeWidth={3.2} opacity={0.92} />
-        <path d="M2 -60 Q26 -122 44 -72" stroke={p.water} strokeWidth={4.2} />
-        <path d="M1 -60 Q42 -100 64 -42" stroke={p.waterLight} strokeWidth={3.2} opacity={0.92} />
-        <path d="M0 -60 Q-2 -112 4 -64" stroke={p.waterLight} strokeWidth={3.4} opacity={0.85} />
+        <path d="M39 -63 C58 -78 82 -58 76 -28 C74 -17 69 -5 65 0" stroke={water} strokeWidth={5.4} />
+        <path d="M42 -65 C57 -75 73 -59 72 -37" stroke={waterLight} strokeWidth={2.2} opacity={0.9} />
+        <path d="M47 0 C51 -9 56 -6 58 0 M60 0 C63 -11 69 -9 71 -1 M75 -2 C79 -9 84 -6 86 0" stroke={waterLight} strokeWidth={2.2} opacity={0.9} />
       </g>
-      <path d="M-8 -60 C-12 -94 -2 -104 2 -90 C6 -104 14 -92 8 -60 Z" fill={p.waterLight} opacity={0.8} />
-      {SPLASH_DROPLETS.map((drop, index) => (
-        <circle key={index} cx={drop.x} cy={drop.y} r={drop.r} fill={index % 3 === 0 ? p.water : p.waterLight} opacity={0.92} />
-      ))}
-      {/* tiny marigold blossoms floating at the base */}
-      <g fill={p.pagoda.gold}>
-        <circle cx={-34} cy={2} r={3.2} />
-        <circle cx={40} cy={3} r={2.8} />
+      <g fill={water}>
+        <circle cx={50} cy={-15} r={2.7} />
+        <circle cx={63} cy={-21} r={2.2} />
+        <circle cx={79} cy={-15} r={2.9} />
+        <circle cx={88} cy={-8} r={2} />
+        <circle cx={42} cy={-8} r={1.8} />
       </g>
+      {/* a padauk petal carried on the puddle */}
+      <ellipse cx={101} cy={8} rx={5.2} ry={2.4} fill={p.tree.blossom?.[0]} transform="rotate(-16 101 8)" />
     </g>
   );
 }
@@ -1975,149 +1995,275 @@ function InleFisherman({ uid, x, y, scale, p, lit = false }: { uid: string; x: n
   );
 }
 
-/** Long teak U Bein-style footbridge across the rainy-season pond. */
-function UBeinBridge({
+type BridgeEnd = { x: number; y: number; half: number };
+
+/** Teak footbridge seen along its length, receding from the near bank to the far shore. */
+function RainyBridge({
   uid,
-  x,
-  y,
-  width,
-  arch,
-  depth,
+  far,
+  near,
   p,
   lit,
 }: {
   uid: string;
-  x: number;
-  y: number;
-  width: number;
-  arch: number;
-  depth: number;
+  far: BridgeEnd;
+  near: BridgeEnd;
   p: ScenePalette;
   lit: boolean;
 }) {
   const c = p.cart;
-  const endY = -6;
-  const controlY = (4 * -arch - endY) / 2;
-  const deckY = (t: number) => 2 * (1 - t) * t * controlY + t * t * endY;
-  const postCount = Math.floor(width / 32);
-  const posts = Array.from({ length: postCount + 1 }, (_, index) => {
-    const t = index / postCount;
-    return { x: t * width, y: deckY(t), t };
-  }).filter((post) => post.t > 0.06 && post.t < 0.94);
-  const railPosts = Array.from({ length: Math.floor(width / 64) + 1 }, (_, index) => {
-    const t = index / Math.floor(width / 64);
-    return { x: t * width, y: deckY(t) };
+  const project = (q: number) => Math.pow(q, 1.45);
+  const at = (t: number, side: -1 | 1) => {
+    const half = far.half + (near.half - far.half) * t;
+    return {
+      x: far.x + (near.x - far.x) * t + side * half,
+      y: far.y + (near.y - far.y) * t,
+      half,
+    };
+  };
+  const atCenter = (t: number) => ({
+    x: far.x + (near.x - far.x) * t,
+    y: far.y + (near.y - far.y) * t,
+    half: far.half + (near.half - far.half) * t,
   });
-  const shelters = [0.22, 0.7].map((t) => ({ x: t * width, y: deckY(t) }));
-  const lampPoints = [0.1, 0.3, 0.5, 0.72, 0.9].map((t) => ({ x: t * width, y: deckY(t) }));
+  const deckLift = 3;
+  const railHeight = (t: number) => 8 + 16 * t;
+  const farL = at(0, -1);
+  const farR = at(0, 1);
+  const nearL = at(1, -1);
+  const nearR = at(1, 1);
+  const plankT = Array.from({ length: 19 }, (_, index) => project(index / 18));
+  const supportT = [0.1, 0.26, 0.44, 0.63, 0.82].map(project);
+  const railT = [0.03, 0.14, 0.28, 0.44, 0.61, 0.8, 1].map(project);
+  const lampT = [0.3, 0.58, 0.84].map(project);
+  const roofT = 0.27;
+  const roof = atCenter(roofT);
+  const roofBase = roof.y - deckLift;
+  const roofHalf = roof.half + 12;
   return (
-    <g transform={`translate(${x} ${y}) scale(1)`}>
-      {lit &&
-        lampPoints.map((point, index) => (
-          <circle key={`glow-${index}`} cx={point.x} cy={point.y - 12} r={34} fill={`url(#${uid}-lamp-glow)`} opacity={0.72} />
-        ))}
-      {/* landings anchoring the span on both banks */}
-      <g fill={c.woodDark} opacity={0.96}>
-        <rect x={-18} y={endY} width={30} height={15} rx={4} />
-        <rect x={width - 12} y={endY} width={30} height={15} rx={4} />
-      </g>
-      {/* tall teak posts down into the water */}
-      <g stroke={c.woodDark} strokeLinecap="round">
-        {posts.map((post, index) => (
-          <g key={index}>
-            <line x1={post.x} y1={post.y + 1} x2={post.x} y2={depth + (index % 3) * 4} strokeWidth={index % 2 === 0 ? 4.6 : 3.4} opacity={0.92} />
-            {index % 3 === 0 && (
-              <line x1={post.x} y1={post.y + 14} x2={post.x + 32} y2={deckY(Math.min(1, (post.x + 32) / width)) + 22} strokeWidth={2.2} opacity={0.45} />
-            )}
+    <g>
+      {/* water shadow under the near span */}
+      <path
+        d={`M${farL.x + 10} ${farL.y + 8} L${farR.x - 10} ${farR.y + 8} L${nearR.x + 8} ${nearR.y + 12} L${nearL.x - 8} ${nearL.y + 12} Z`}
+        fill={p.waterDeep}
+        opacity={0.2}
+      />
+      {/* landings: a far slab and a near step onto the bank */}
+      <path
+        d={`M${farL.x - 7} ${farL.y + 1} L${farR.x + 7} ${farR.y + 1} L${farR.x + 11} ${farR.y + 9} L${farL.x - 11} ${farL.y + 9} Z`}
+        fill={c.woodDark}
+        opacity={0.92}
+      />
+      <path
+        d={`M${nearL.x - 5} ${nearL.y - 1} L${nearR.x + 5} ${nearR.y - 1} L${nearR.x + 9} ${nearR.y + 8} L${nearL.x - 9} ${nearL.y + 8} Z`}
+        fill={c.woodDark}
+      />
+      <path
+        d={`M${nearL.x - 2} ${nearL.y + 1} L${nearR.x + 2} ${nearR.y + 1} L${nearR.x + 4} ${nearR.y + 5} L${nearL.x - 4} ${nearL.y + 5} Z`}
+        fill={c.wood}
+        opacity={0.38}
+      />
+      {/* support posts standing in the water */}
+      {supportT.map((t, index) => {
+        const left = at(t, -1);
+        const right = at(t, 1);
+        const width = 1.8 + 3.2 * t;
+        const depth = 8 + 13 * t;
+        return (
+          <g key={`post-${index}`} stroke={c.woodDark} strokeLinecap="round" opacity={0.94}>
+            <line x1={left.x} y1={left.y + 1} x2={left.x} y2={left.y + depth} strokeWidth={width} />
+            <line x1={right.x} y1={right.y + 1} x2={right.x} y2={right.y + depth} strokeWidth={width} />
           </g>
-        ))}
-      </g>
-      {/* railing posts */}
-      <g stroke={c.wood} strokeLinecap="round">
-        {railPosts.map((post, index) => (
-          <line key={index} x1={post.x} y1={post.y} x2={post.x} y2={post.y - 13} strokeWidth={2.8} opacity={0.9} />
-        ))}
-      </g>
-      <path d={`M0 -13 Q${width / 2} ${controlY - 13} ${width} ${endY - 13}`} fill="none" stroke={c.wood} strokeWidth={3.4} opacity={0.9} />
-      {/* deck */}
-      <path d={`M0 1 Q${width / 2} ${controlY + 2} ${width} ${endY + 1}`} fill="none" stroke={c.woodDark} strokeWidth={8} strokeLinecap="round" />
-      <path d={`M0 -1 Q${width / 2} ${controlY} ${width} ${endY - 1}`} fill="none" stroke={c.wood} strokeWidth={4.4} strokeLinecap="round" />
-      <path d={`M0 -3 Q${width / 2} ${controlY - 1} ${width} ${endY - 3}`} fill="none" stroke={c.canopy} strokeWidth={1.4} opacity={0.55} />
-      {/* small shaded shelters along the span */}
-      {shelters.map((shelter, index) => (
-        <g key={index} transform={`translate(${shelter.x} ${shelter.y})`}>
-          <g stroke={c.woodDark} strokeWidth={3} strokeLinecap="round">
-            <line x1={-14} y1={0} x2={-14} y2={-30} />
-            <line x1={14} y1={0} x2={14} y2={-30} />
+        );
+      })}
+      {/* thick teak deck seen from above */}
+      <path
+        d={`M${farL.x} ${farL.y} L${farR.x} ${farR.y} L${nearR.x} ${nearR.y} L${nearL.x} ${nearL.y} Z`}
+        fill={c.woodDark}
+      />
+      <path
+        d={`M${farL.x} ${farL.y - deckLift} L${farR.x} ${farR.y - deckLift} L${nearR.x} ${nearR.y - deckLift} L${nearL.x} ${nearL.y - deckLift} Z`}
+        fill={c.wood}
+      />
+      {/* cross planks: closer together by the far bank, wider by the viewer */}
+      {plankT.map((t, index) => {
+        const left = at(t, -1);
+        const right = at(t, 1);
+        return (
+          <line
+            key={`plank-${index}`}
+            x1={left.x}
+            y1={left.y - deckLift}
+            x2={right.x}
+            y2={right.y - deckLift}
+            stroke={c.woodDark}
+            strokeWidth={0.9 + 1.4 * t}
+            opacity={0.22 + 0.2 * t}
+          />
+        );
+      })}
+      {/* converging handrails and their posts */}
+      {([-1, 1] as const).map((side) => {
+        const start = at(0, side);
+        const finish = at(1, side);
+        return (
+          <g key={`rail-${side}`} fill="none" strokeLinecap="round">
+            <line
+              x1={start.x}
+              y1={start.y - deckLift - railHeight(0)}
+              x2={finish.x}
+              y2={finish.y - deckLift - railHeight(1)}
+              stroke={c.woodDark}
+              strokeWidth={5.8}
+            />
+            <line
+              x1={start.x}
+              y1={start.y - deckLift - railHeight(0)}
+              x2={finish.x}
+              y2={finish.y - deckLift - railHeight(1)}
+              stroke={c.wood}
+              strokeWidth={2.5}
+            />
+            <line
+              x1={start.x}
+              y1={start.y - deckLift - railHeight(0) * 0.52}
+              x2={finish.x}
+              y2={finish.y - deckLift - railHeight(1) * 0.52}
+              stroke={c.woodDark}
+              strokeWidth={1.5}
+              opacity={0.5}
+            />
           </g>
-          <path d="M-25 -30 L0 -47 L25 -30 Z" fill={c.woodDark} />
-          <path d="M-20 -30 L0 -44 L20 -30" fill="none" stroke={c.wood} strokeWidth={2} opacity={0.65} />
-          {lit && <circle cx={0} cy={-22} r={3} fill="#FFE6A6" />}
+        );
+      })}
+      {railT.map((t, index) => {
+        const left = at(t, -1);
+        const right = at(t, 1);
+        const height = railHeight(t);
+        const width = 1.5 + 2.8 * t;
+        return (
+          <g key={`railpost-${index}`} stroke={c.woodDark} strokeLinecap="round">
+            <line x1={left.x} y1={left.y - deckLift} x2={left.x} y2={left.y - deckLift - height} strokeWidth={width} />
+            <line x1={right.x} y1={right.y - deckLift} x2={right.x} y2={right.y - deckLift - height} strokeWidth={width} />
+          </g>
+        );
+      })}
+      {/* one shaded shelter near the far end, echoing U Bein's roofed spans */}
+      <g transform={`translate(${roof.x} ${roofBase})`}>
+        <g stroke={c.woodDark} strokeLinecap="round" strokeWidth={3.4}>
+          <line x1={-roofHalf * 0.72} y1={0} x2={-roofHalf * 0.72} y2={-25} />
+          <line x1={roofHalf * 0.72} y1={0} x2={roofHalf * 0.72} y2={-25} />
         </g>
-      ))}
+        <path
+          d={`M${-roofHalf} -23 Q${-roofHalf * 0.45} -31 0 -52 Q${roofHalf * 0.45} -31 ${roofHalf} -23 L${roofHalf * 0.82} -18 Q0 -33 ${-roofHalf * 0.82} -18 Z`}
+          fill={c.woodDark}
+        />
+        <path
+          d={`M${-roofHalf * 0.82} -24 Q${-roofHalf * 0.4} -31 0 -48 Q${roofHalf * 0.4} -31 ${roofHalf * 0.82} -24`}
+          fill="none"
+          stroke={c.wood}
+          strokeWidth={2.2}
+          opacity={0.68}
+        />
+        <line x1={-roofHalf * 0.68} y1={-18} x2={roofHalf * 0.68} y2={-18} stroke={c.woodDark} strokeWidth={2.2} opacity={0.7} />
+        {lit && <circle cx={0} cy={-11} r={3.2} fill="#FFE6A6" />}
+      </g>
+      {/* small lanterns hung from the right-hand rail at night */}
+      {lit &&
+        lampT.map((t, index) => {
+          const point = at(t, 1);
+          const x = point.x - 5 - 4 * t;
+          const y = point.y - deckLift - railHeight(t) - 5;
+          return (
+            <g key={`bridge-lamp-${index}`}>
+              <circle cx={x} cy={y} r={17 + 12 * t} fill={`url(#${uid}-lamp-glow)`} opacity={0.65} />
+              <rect x={x - 2.4 - t} y={y - 4} width={4.8 + 2 * t} height={7 + 3 * t} rx={1.8} fill="#FFE6A6" />
+            </g>
+          );
+        })}
     </g>
   );
 }
 
 const RAINY_LAKE_DESKTOP =
-  "M436 822 C462 788 560 756 706 742 C850 728 1050 728 1166 742 C1252 752 1310 774 1332 806 C1348 832 1318 854 1240 866 C1120 884 940 886 800 880 C666 874 532 862 470 846 C438 838 424 834 436 822 Z";
+  "M462 826 C492 788 596 754 748 740 C892 726 1090 728 1212 746 C1280 756 1312 780 1306 804 C1290 830 1188 846 1034 854 C900 860 722 858 604 850 C548 846 494 840 462 826 Z";
 const RAINY_LAKE_MOBILE =
-  "M604 826 C628 800 694 786 782 786 C868 786 930 800 952 826 C956 844 918 858 826 862 C738 866 656 858 618 842 C604 836 598 834 604 826 Z";
+  "M592 838 C606 806 664 790 760 789 C842 788 930 790 966 806 C984 816 984 840 964 852 C940 866 856 870 766 868 C686 866 618 856 600 846 C590 842 588 840 592 838 Z";
 
 /** Rainy-season lake with a defined shoreline, reflections and lotus pads. */
 function RainPond({ p, lit, mobile = false, fill }: { p: ScenePalette; lit: boolean; mobile?: boolean; fill: string }) {
   const d = mobile ? RAINY_LAKE_MOBILE : RAINY_LAKE_DESKTOP;
   return (
     <g>
-      <path d={d} transform={mobile ? "translate(0 4)" : "translate(0 6)"} fill={p.fieldShadow} opacity={0.34} />
+      <path d={d} transform={mobile ? "translate(0 5)" : "translate(0 6)"} fill={p.fieldShadow} opacity={0.32} />
       <path d={d} fill={fill} stroke={p.grass[1]} strokeWidth={mobile ? 3.2 : 5} strokeLinejoin="round" />
       {mobile ? (
         <>
-          <path d="M604 825 C628 799 694 785 782 785 C868 785 930 799 952 825" fill="none" stroke={p.waterLight} strokeWidth={2.2} strokeLinecap="round" opacity={0.55} />
-          <path d="M620 830 C664 808 724 800 796 800 C864 800 916 810 940 828 C900 814 850 808 790 808 C728 808 668 816 620 830 Z" fill={p.waterDeep} opacity={0.2} />
+          <path
+            d="M592 837 C606 805 664 789 760 788 C842 787 930 790 966 806"
+            fill="none"
+            stroke={p.waterLight}
+            strokeWidth={2.2}
+            strokeLinecap="round"
+            opacity={0.55}
+          />
+          <path
+            d="M606 836 C632 812 686 802 760 802 C800 802 832 806 854 816 C826 808 790 808 752 810 C692 812 638 822 606 836 Z"
+            fill={p.waterDeep}
+            opacity={0.2}
+          />
           <g fill="none" stroke={p.waterLight} strokeLinecap="round">
-            <path d="M646 842 C698 836 752 836 804 840" strokeWidth={2} opacity={0.34} />
-            <path d="M830 850 C872 846 910 846 934 850" strokeWidth={1.8} opacity={0.3} />
-            <path d="M688 854 C724 852 758 852 790 854" strokeWidth={1.6} opacity={0.24} />
+            <path d="M622 846 C640 841 662 839 684 840" strokeWidth={2} opacity={0.34} />
+            <path d="M636 854 C654 851 672 850 688 851" strokeWidth={1.6} opacity={0.24} />
+            <path d="M958 848 C965 846 972 846 978 848" strokeWidth={1.4} opacity={0.24} />
           </g>
-          <ellipse cx={666} cy={848} rx={11} ry={3.4} fill={p.grass[3]} opacity={0.82} />
-          <ellipse cx={684} cy={853} rx={7} ry={2.4} fill={p.grass[2]} opacity={0.8} />
-          <ellipse cx={886} cy={844} rx={10} ry={3.2} fill={p.grass[3]} opacity={0.8} />
-          <g transform="translate(660 844)">
+          <ellipse cx={626} cy={844} rx={10} ry={3.1} fill={p.grass[3]} opacity={0.82} />
+          <ellipse cx={646} cy={852} rx={6.5} ry={2.2} fill={p.grass[2]} opacity={0.8} />
+          <g transform="translate(622 839)">
             <path d="M0 0 C-4 -5 -2.5 -11 0 -14 C2.5 -11 4 -5 0 0 Z" fill={p.umbrella[4]} opacity={0.9} />
             <path d="M0 0 C-1.4 -6 0 -11 0 -14 C1.4 -11 2 -5 0 0 Z" fill={p.umbrella[0]} opacity={0.7} />
           </g>
           {lit && (
             <g>
-              <ellipse cx={760} cy={848} rx={24} ry={5} fill={p.lampGlow} opacity={0.16} />
-              <ellipse cx={886} cy={846} rx={20} ry={4} fill={p.lampGlow} opacity={0.12} />
+              <ellipse cx={664} cy={840} rx={22} ry={5} fill={p.lampGlow} opacity={0.14} />
             </g>
           )}
         </>
       ) : (
         <>
-          <path d="M436 821 C462 787 560 755 706 741 C850 727 1050 727 1166 741 C1252 751 1310 773 1332 805" fill="none" stroke={p.waterLight} strokeWidth={2.8} strokeLinecap="round" opacity={0.55} />
-          <path d="M476 824 C532 786 622 762 740 752 C880 740 1048 740 1158 752 C1238 762 1294 782 1314 806 C1258 786 1146 772 1004 770 C858 768 676 780 566 810 C528 820 498 826 476 824 Z" fill={p.waterDeep} opacity={0.22} />
+          <path
+            d="M464 825 C494 787 596 753 748 739 C892 725 1090 727 1212 745"
+            fill="none"
+            stroke={p.waterLight}
+            strokeWidth={2.8}
+            strokeLinecap="round"
+            opacity={0.55}
+          />
+          <path
+            d="M502 822 C540 790 640 764 758 752 C900 740 1086 742 1198 756 C1260 764 1290 782 1296 802 C1240 782 1130 770 1000 770 C856 770 688 782 590 810 C554 820 524 826 502 822 Z"
+            fill={p.waterDeep}
+            opacity={0.22}
+          />
           <g fill="none" stroke={p.waterLight} strokeLinecap="round">
-            <path d="M548 844 C640 836 732 836 824 842" strokeWidth={2.8} opacity={0.32} />
-            <path d="M1040 846 C1116 840 1188 842 1250 850" strokeWidth={2.6} opacity={0.3} />
-            <path d="M592 862 C688 856 780 856 862 862" strokeWidth={2.2} opacity={0.24} />
-            <path d="M1000 870 C1092 864 1180 866 1246 872" strokeWidth={2.2} opacity={0.22} />
-            <path d="M1148 832 C1196 828 1240 830 1278 836" strokeWidth={2} opacity={0.22} />
+            <path d="M530 842 C604 836 682 836 754 842" strokeWidth={2.8} opacity={0.32} />
+            <path d="M1078 842 C1138 838 1194 840 1246 846" strokeWidth={2.6} opacity={0.3} />
+            <path d="M560 852 C626 848 690 848 746 852" strokeWidth={2.2} opacity={0.24} />
+            <path d="M1082 853 C1132 850 1182 850 1222 854" strokeWidth={2.2} opacity={0.22} />
+            <path d="M1238 828 C1262 826 1282 828 1296 832" strokeWidth={2} opacity={0.22} />
           </g>
-          <ellipse cx={566} cy={852} rx={18} ry={5.2} fill={p.grass[3]} opacity={0.82} />
-          <path d="M566 852 L582 848" stroke={p.grass[4]} strokeWidth={1.6} opacity={0.5} />
-          <ellipse cx={598} cy={860} rx={11} ry={3.4} fill={p.grass[2]} opacity={0.8} />
-          <ellipse cx={1226} cy={846} rx={15} ry={4.6} fill={p.grass[3]} opacity={0.8} />
-          <ellipse cx={1254} cy={852} rx={9} ry={3} fill={p.grass[2]} opacity={0.78} />
-          <g transform="translate(586 845)">
+          <ellipse cx={560} cy={845} rx={18} ry={5.2} fill={p.grass[3]} opacity={0.82} />
+          <path d="M560 845 L576 841" stroke={p.grass[4]} strokeWidth={1.6} opacity={0.5} />
+          <ellipse cx={592} cy={852} rx={11} ry={3.4} fill={p.grass[2]} opacity={0.8} />
+          <ellipse cx={1240} cy={845} rx={15} ry={4.6} fill={p.grass[3]} opacity={0.8} />
+          <ellipse cx={1268} cy={851} rx={9} ry={3} fill={p.grass[2]} opacity={0.78} />
+          <g transform="translate(566 838)">
             <path d="M0 0 C-6 -7 -3.5 -15 0 -19 C3.5 -15 6 -7 0 0 Z" fill={p.umbrella[4]} opacity={0.9} />
             <path d="M0 0 C-1.8 -8 0 -15 0 -19 C1.8 -15 4 -7 0 0 Z" fill={p.umbrella[0]} opacity={0.7} />
           </g>
           {lit && (
             <g>
-              <ellipse cx={770} cy={850} rx={42} ry={8} fill={p.lampGlow} opacity={0.14} />
-              <ellipse cx={1124} cy={854} rx={38} ry={7} fill={p.lampGlow} opacity={0.12} />
+              <ellipse cx={690} cy={842} rx={40} ry={8} fill={p.lampGlow} opacity={0.13} />
+              <ellipse cx={1160} cy={844} rx={34} ry={7} fill={p.lampGlow} opacity={0.11} />
             </g>
           )}
         </>
@@ -2301,6 +2447,8 @@ const FALLEN_PETALS = [
 
 const HILL_SUN_PATH =
   "M640 664 C842 624 1024 600 1220 612 C1396 624 1532 612 1660 596 L1660 980 L560 980 Z";
+const FIELD_PATH =
+  "M1012 624 C1000 648 940 666 912 690 C884 714 898 740 950 758 C1010 780 1000 818 912 840 C832 860 812 880 798 930 L900 930 C914 886 970 870 1030 846 C1106 816 1092 776 1012 748 C960 732 956 714 984 696 C1014 678 1038 650 1026 624 Z";
 
 export function FieldScene({
   uid,
@@ -2376,6 +2524,9 @@ export function FieldScene({
         </linearGradient>
         <clipPath id={id("terrace-clip")}>
           <path d={HILL_SUN_PATH} />
+        </clipPath>
+        <clipPath id={id("rainy-near-road")}>
+          <rect x="760" y="850" width="264" height="92" />
         </clipPath>
         <linearGradient id={id("path")} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor={p.path[0]} />
@@ -2717,15 +2868,12 @@ export function FieldScene({
           />
           {/* Moonlit or sunlit path winding through the meadow */}
           <path
-            d="M1012 624 C1000 648 940 666 912 690 C884 714 898 740 950 758 C1010 780 1000 818 912 840 C832 860 812 880 798 930 L900 930 C914 886 970 870 1030 846 C1106 816 1092 776 1012 748 C960 732 956 714 984 696 C1014 678 1038 650 1026 624 Z"
+            d={FIELD_PATH}
             fill={p.pathShade}
             opacity="0.48"
             transform="translate(7 2)"
           />
-          <path
-            d="M1012 624 C1000 648 940 666 912 690 C884 714 898 740 950 758 C1010 780 1000 818 912 840 C832 860 812 880 798 930 L900 930 C914 886 970 870 1030 846 C1106 816 1092 776 1012 748 C960 732 956 714 984 696 C1014 678 1038 650 1026 624 Z"
-            fill={url("path")}
-          />
+          <path d={FIELD_PATH} fill={url("path")} />
           <g fill="none" stroke={p.pathShade} strokeWidth="2.4" strokeLinecap="round" opacity="0.48">
             <path d="M932 704 C920 722 936 738 968 750" />
             <path d="M983 786 C1000 802 986 822 942 836" />
@@ -2766,8 +2914,7 @@ export function FieldScene({
               <g className="scene-desktop">
                 <ToddyPalm x={186} y={920} scale={0.62} p={p} />
                 <ToddyPalm x={362} y={902} scale={0.56} mirror p={p} />
-                <ToddyPalm x={866} y={914} scale={0.54} p={p} />
-                <ThingyanSplash x={1196} y={836} scale={0.78} p={p} night={isNight} />
+                <ThingyanPlay x={1192} y={840} scale={0.82} p={p} />
                 <g opacity={0.92}>
                   {FALLEN_PETALS.map((petal, index) => (
                     <ellipse
@@ -2783,11 +2930,10 @@ export function FieldScene({
                 </g>
               </g>
               <g className="scene-mobile">
-                <ToddyPalm x={992} y={760} scale={0.5} p={p} />
-                <ToddyPalm x={932} y={876} scale={0.58} mirror p={p} />
-                <ThingyanSplash x={930} y={846} scale={0.48} p={p} night={isNight} />
-                <ellipse cx={892} cy={880} rx={5} ry={2.4} fill={p.tree.blossom?.[0]} transform="rotate(-16 892 880)" />
-                <ellipse cx={958} cy={890} rx={4.4} ry={2.2} fill={p.tree.blossom?.[1]} transform="rotate(20 958 890)" />
+                <ToddyPalm x={992} y={856} scale={0.5} p={p} />
+                <ThingyanPlay x={878} y={850} scale={0.5} p={p} />
+                <ellipse cx={922} cy={884} rx={4.6} ry={2.2} fill={p.tree.blossom?.[0]} transform="rotate(-16 922 884)" />
+                <ellipse cx={965} cy={892} rx={4.2} ry={2.1} fill={p.tree.blossom?.[1]} transform="rotate(20 965 892)" />
               </g>
             </>
           )}
@@ -2799,12 +2945,43 @@ export function FieldScene({
                 <BullockCart x={978} y={794} scale={0.86} p={p} snow={isCool} />
               </g>
               <g className="scene-mobile">
-                <BullockCart x={846} y={850} scale={0.6} p={p} snow={isCool} />
+                <BullockCart x={isHot ? 790 : 846} y={850} scale={isHot ? 0.55 : 0.6} p={p} snow={isCool} />
               </g>
             </>
           )}
         </g>
       </g>
+
+      {/* Rainy-season lake, a bridge that follows the road into depth, and the Inle fisherman */}
+      {isRainy && (
+        <g data-scene-depth="0.52">
+          <g className="scene-desktop">
+            <RainPond p={p} lit={isNight} fill={url("lake")} />
+            <Puddle x={318} y={892} scale={0.78} p={p} />
+            <Puddle x={1444} y={892} scale={0.72} p={p} flip />
+            <InleFisherman uid={uid} x={1110} y={838} scale={0.68} p={p} lit={isNight} />
+            <g clipPath={url("rainy-near-road")}>
+              <path d={FIELD_PATH} transform="translate(7 2)" fill={p.pathShade} opacity={0.48} />
+              <path d={FIELD_PATH} fill={url("path")} />
+              <path d="M858 894 C878 880 904 874 936 868" fill="none" stroke={p.pathShade} strokeWidth="2.4" strokeLinecap="round" opacity="0.48" />
+            </g>
+            <RainyBridge uid={uid} far={{ x: 946, y: 732, half: 27 }} near={{ x: 912, y: 862, half: 68 }} p={p} lit={isNight} />
+            <UmbrellaWalker x={672} y={878} scale={0.76} p={p} />
+          </g>
+          <g className="scene-mobile">
+            <RainPond p={p} lit={isNight} mobile fill={url("lake")} />
+            <Puddle x={976} y={890} scale={0.34} p={p} flip />
+            <Puddle x={616} y={892} scale={0.34} p={p} />
+            <InleFisherman uid={uid} x={716} y={838} scale={0.42} p={p} lit={isNight} />
+            <g clipPath={url("rainy-near-road")}>
+              <path d={FIELD_PATH} transform="translate(7 2)" fill={p.pathShade} opacity={0.48} />
+              <path d={FIELD_PATH} fill={url("path")} />
+            </g>
+            <RainyBridge uid={uid} far={{ x: 956, y: 800, half: 22 }} near={{ x: 900, y: 864, half: 54 }} p={p} lit={isNight} />
+            <UmbrellaWalker x={638} y={866} scale={0.38} p={p} />
+          </g>
+        </g>
+      )}
 
       {/* Framing trees, signpost lamp, grasses and wildflowers */}
       <g data-scene-layer="near">
@@ -2865,9 +3042,9 @@ export function FieldScene({
             </g>
           </g>
 
-          <GrassField palette={p} />
+          <GrassField palette={p} rainy={isRainy} />
           <g className={isNight ? "scene-flowers scene-flowers--night" : "scene-flowers"}>
-            <FlowerField />
+            <FlowerField rainy={isRainy} />
           </g>
 
           {/* Soft snow mounds on the meadow in cool season */}
@@ -2911,38 +3088,6 @@ export function FieldScene({
           </g>
         </g>
       </g>
-
-      {/* Rainy-season lake, bank-to-bank U Bein-style bridge and Inle fisherman */}
-      {isRainy && (
-        <g data-scene-depth="0.52">
-          <g className="scene-desktop">
-            <RainPond p={p} lit={isNight} fill={url("lake")} />
-            <UBeinBridge uid={uid} x={420} y={798} width={930} arch={42} depth={68} p={p} lit={isNight} />
-            <InleFisherman uid={uid} x={935} y={855} scale={0.72} p={p} lit={isNight} />
-            <UmbrellaWalker x={338} y={872} scale={0.82} p={p} />
-          </g>
-          <g className="scene-mobile">
-            <RainPond p={p} lit={isNight} mobile fill={url("lake")} />
-            <UBeinBridge uid={uid} x={604} y={806} width={348} arch={18} depth={54} p={p} lit={isNight} />
-            <InleFisherman uid={uid} x={796} y={842} scale={0.47} p={p} lit={isNight} />
-            <UmbrellaWalker x={666} y={866} scale={0.4} p={p} />
-          </g>
-        </g>
-      )}
-
-      {/* Rainy-season puddles on the banks */}
-      {isRainy && (
-        <g data-scene-depth="0.5">
-          <g className="scene-desktop">
-            <Puddle x={318} y={892} scale={0.78} p={p} />
-            <Puddle x={1444} y={892} scale={0.72} p={p} flip />
-          </g>
-          <g className="scene-mobile">
-            <Puddle x={976} y={884} scale={0.5} p={p} flip />
-            <Puddle x={618} y={888} scale={0.42} p={p} />
-          </g>
-        </g>
-      )}
 
       {/* Hot-season night fireflies */}
       {isHot && isNight && (
